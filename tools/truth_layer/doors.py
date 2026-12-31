@@ -17,13 +17,16 @@ DOOR_END_GAP = 0.05           # m of wall left between an opening and the end of
 FACING = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
 
-def collect_low_parts(root: Path = ROOT) -> dict:
-    """{building name: [{name, outline}]}: the parts joined to a building outside its outline, lower than its one height
-    (worlds_src/pnw_hammond_building_details.yaml, `low_parts`). The truth layer draws and walls none of them (the
-    landmark layer does); it gives the ground under them to the building."""
+def collect_beside(kind: str, root: Path = ROOT) -> dict:
+    """{building name: [{name, outline, depth_m}]}: what stands or opens against a building outside its outline
+    (worlds_src/pnw_hammond_building_details.yaml). The truth layer draws none of it, the landmark layer does.
+    low_parts: parts lower than the building's one height; the ground under them is the building's.
+    sunken: openings in the ground, such as window wells and a stair down to a basement door (depth_m; 0 for a low part):
+    the ground is left out there."""
     det = yaml.safe_load((root / "worlds_src" / "pnw_hammond_building_details.yaml").read_text()) or {}
-    return {n: [{"name": str(p["name"]), "outline": [{"e": float(x), "n": float(y)} for x, y in p["pts"]]}
-                for p in d["low_parts"]] for n, d in (det.get("buildings") or {}).items() if d.get("low_parts")}
+    return {n: [{"name": str(p["name"]), "depth_m": float(p.get("depth_m", 0.0)),
+                 "outline": [{"e": float(x), "n": float(y)} for x, y in p["pts"]]} for p in d[kind]]
+            for n, d in (det.get("buildings") or {}).items() if d.get(kind)}
 
 
 def collect_doors(root: Path = ROOT) -> dict:

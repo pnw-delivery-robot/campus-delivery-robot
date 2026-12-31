@@ -126,3 +126,26 @@ def test_turf_stays_inside_a_drawn_lawn() -> None:
     assert (x[lost] + y[lost] > 3.4).all() and (x[lost].max() < 4.3) and (y[lost].max() < 4.3)
     inside = kept & (x > 0) & (x < 4) & (y > 0) & (y < 4)
     assert (x[inside] + y[inside] <= 3.5 + 1e-6).all()              # a cell's far corner is 0.5 m further on
+
+
+def test_an_opening_in_the_ground_leaves_no_ground_there():
+    from truth_layer.ground_cut import cut_ground_under_buildings, sunken_areas
+    from truth_layer.soup import Soup
+    well = [{"e": e, "n": n} for e, n in ((2, 2), (4, 2), (4, 3), (2, 3))]
+    pits = sunken_areas([{"id": "a"}, {"id": "b", "sunken": [{"name": "well", "depth_m": 1.0, "outline": well}]}])
+    flat = np.array([[(0, 0, .15), (10, 0, .15), (10, 10, .15)], [(0, 0, .15), (10, 10, .15), (0, 10, .15)]], float)
+    left = cut_ground_under_buildings({"ground": Soup(flat)}, {"sunken": pits}, (), "")[0]["ground"].P
+    pieces = shapely.polygons(left[:, :, :2])
+    assert pits.area == pytest.approx(2.0)
+    assert sum(p.area for p in pieces) == pytest.approx(98.0)
+    assert sum(shapely.intersection(p, pits).area for p in pieces) == pytest.approx(0.0, abs=1e-6)
+    assert np.allclose(left[:, :, 2], .15)
+
+
+def test_a_line_loses_the_end_that_leads_nowhere():
+    import gen_campus
+    nodes, paths = [[0.0, 0.0], [5.0, 0.0], [9.0, 0.0]], [{"n": [0, 1, 2]}]
+    gen_campus.correct_paths([{"drop_end": [0.2, 0.0]}], paths, nodes)
+    assert paths == [{"n": [1, 2]}]
+    with pytest.raises(SystemExit):
+        gen_campus.correct_paths([{"drop_end": [5.0, 0.0]}], paths, nodes)      # its last two points stay

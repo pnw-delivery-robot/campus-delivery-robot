@@ -70,7 +70,7 @@ from pathlib import Path
 # The code is in tools/truth_layer/; other tools and checks import its parts from here, by these names.
 from geo2d import point_in_ring as point_in_ring
 from truth_layer.buildings import FLOOR_ABOVE_GROUND as FLOOR_ABOVE_GROUND
-from truth_layer.doors import DOOR_H as DOOR_H, DOOR_SNAP as DOOR_SNAP, DOOR_W as DOOR_W, collect_doors as collect_doors, collect_entrances_noted as collect_entrances_noted, collect_low_parts as collect_low_parts, place_doors as place_doors
+from truth_layer.doors import DOOR_H as DOOR_H, DOOR_SNAP as DOOR_SNAP, DOOR_W as DOOR_W, collect_beside as collect_beside, collect_doors as collect_doors, collect_entrances_noted as collect_entrances_noted, place_doors as place_doors
 from truth_layer.geometry import cross, sub, unit
 from truth_layer.geometry import area2d as area2d, clean_ring as clean_ring, clip_convex as clip_convex, seg_dist as seg_dist, triangulate as triangulate
 from truth_layer.gltf import Glb as Glb, normals_int8 as normals_int8, to_gltf as to_gltf

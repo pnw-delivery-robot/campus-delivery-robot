@@ -291,7 +291,12 @@ path_corrections:
   - {name: "Founder's Plaza, its second end at Woodmar Avenue", move: [-170.6, 56.7], to: [-166.0, 56.5], source: "25 Dec: as the first"}
   - {name: "paved half round at the west end of 171st Street", move: [77.5, 45.2], to: [75.2, 45.2], source: "25 Dec: the line ran 2 m into the street; the paving ends at x 75.7"}
   - {name: "round the fan at Founder's Plaza", move: [-155.5, 51.0], to: [-156.4, 50.4], source: "25 Dec: clear of the post at (-155.2, 51.4)"}
-  - {name: "walk in the Student Union's west bay", move: [-93.9, 128.2], to: [-93.9, 127.1], source: "25 Dec: the line ran 0.3 m from the wall at y 128.6"}
+  - {name: "walk to the sunken yard west of Gyte's low block, its end at the head of the stair", move: [-93.9, 128.2], to: [-97.9, 127.3], source: "31 Dec 2026: the 2018 lidar has a yard 2.7 m below the ground from x -97.1 on; the line ran 4 m out over it"}
+  - {name: "Gyte's basement ramp (1 of 2)", drop_end: [-68.9, 137.5], source: "31 Dec 2026: the line ran level over a stair and a ramp down to the basement door (2018 lidar; floor plan, exterior only): no way on for the cart"}
+  - {name: "Gyte's basement ramp (2 of 2)", drop_end: [-66.8, 134.4], source: "31 Dec 2026: as (1 of 2)"}
+  - {name: "Gyte's courtyard walk, clear of the ramp along its west wall (1 of 3)", move: [-74.4, 103.4], to: [-73.5, 102.9], source: "31 Dec 2026: 2018 lidar: the ramp to the raised door is x -76.4 to -74.6, a window well lies north of y 104.2; the 2023 aerial shows the walk's paler band at x -73.9 to -71.7 (+/- 0.5 m)"}
+  - {name: "Gyte's courtyard walk (2 of 3)", move: [-74.4, 91.1], to: [-73.5, 91.1], source: "31 Dec 2026: as (1 of 3)"}
+  - {name: "Gyte's courtyard walk (3 of 3)", move: [-36.5, 103.0], to: [-36.5, 102.9], source: "31 Dec 2026: as (1 of 3)"}
   - name: Founder's Plaza's mouth on Woodmar Avenue, on the sidewalk
     move: [-163.1, 46.7]
     to: [-163.1, 47.5]
@@ -7590,18 +7595,12 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm (+/- 0.2 m), 27 Dec: concrete, 1.20 m wide"
     pts: [[-87.5, 187], [-67.7, 187], [-67.7, 188.2], [-87.5, 188.2], [-87.5, 187]]
-  - name: "foot of the outside stair and the ramp on Gyte's north side"
-    material: concrete
-    exact: true
-    keep_trees: true
-    source: "2023 IndianaMap aerial at 15 cm (+/- 0.2 m), 27 Dec: concrete between two low walls from the door at (-68, 135) to the walk at x -55"
-    pts: [[-70.7, 133], [-69.2, 133.9], [-54.2, 133.9], [-54.2, 137.4], [-70.7, 137.4], [-70.7, 133]]
   - name: "diagonal walk's foot, down to the no-parking area"
     material: concrete
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm (+/- 0.2 m), 27 Dec: concrete, 2.60 m wide"
-    pts: [[-56.9, 138], [-56.9, 134], [-54.3, 134], [-54.3, 138], [-56.9, 138]]
+    pts: [[-56.9, 138], [-56.9, 134.4], [-54.2, 134.4], [-54.2, 138], [-56.9, 138]]
   - name: "bend between that walk and its foot"
     material: concrete
     exact: true
@@ -8944,12 +8943,12 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): the paving is one sheet up to the point of the lawn triangle"
     pts: [[-23.4, -57.5], [-24.2, -56.2], [-24.4, -54.4], [-26.6, -55.6], [-26.4, -57.2], [-24.9, -60], [-22.2, -59.7], [-23.4, -57.5]]
-  - name: "walking lane north of Gyte, asphalt south of its west end"
+  - name: "car park north of Gyte, its corner at the basement stair and ramp"
     material: asphalt
     exact: true
     keep_trees: true
-    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): the walk ends square, no nose into the drive"
-    pts: [[-58.3, 133.9], [-54.2, 133.9], [-54.2, 132], [-58.3, 132], [-58.3, 133.9]]
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted (+/- 0.2 m), 31 Dec: one straight edge at y 134.4 from the building to the walk at x -55, no kerb before the ramp's head; 2018 lidar: asphalt and ramp head within 0.1 m. The opening in the ground (`sunken` of Gyte in pnw_hammond_building_details.yaml) lies in it"
+    pts: [[-70.2, 128], [-70.2, 137.5], [-66, 137.5], [-66, 134.4], [-54.2, 134.4], [-54.2, 132], [-58.3, 132], [-58.3, 128], [-70.2, 128]]
   - name: "drop-off loop south-east of the Student Union, lawn corner"
     material: grass
     exact: true

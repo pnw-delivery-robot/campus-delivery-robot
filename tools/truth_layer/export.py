@@ -9,8 +9,8 @@ from pathlib import Path
 
 from truth_layer.buildings import Built, World, add_building
 from truth_layer.cart import cart_json
-from truth_layer.doors import DOOR_SNAP, collect_doors, collect_entrances_noted, collect_low_parts
-from truth_layer.ground_cut import cut_ground_under_buildings, enclosed_regions
+from truth_layer.doors import DOOR_SNAP, collect_beside, collect_doors, collect_entrances_noted
+from truth_layer.ground_cut import cut_ground_under_buildings, enclosed_regions, sunken_areas
 from truth_layer.landscape import add_ground_levels, add_ground_pictures, add_things
 from truth_layer.manifest import attribution, campus_manifest
 from truth_layer.panels import clip_to_open_air, cut_facade_doors
@@ -37,7 +37,10 @@ def cut_ground(scene: Scene, built: Built, walked_on: dict) -> None:
     ground layer's slab (Editor/CampusInteriorsBuilder.cs): its own lowest slab is then the floor, and no ground
     collider passes through a storey below grade. The road plane and the turf inside are dropped (the raised ground
     covers them; any bare piece is filled at road level in the building's node). Courtyards and open ground floors
-    are outdoors and keep their ground; so do the walks, steps and landings outside the walls."""
+    are outdoors and keep their ground; so do the walks, steps and landings outside the walls. The openings in the ground
+    against a building (`sunken`) have no ground collision at all: the landmark layer builds their floors and walls."""
+    pits = sunken_areas(built.entries)
+    walked_on = cut_ground_under_buildings(walked_on, {"sunken": pits}, (), "")[0] if not pits.is_empty else walked_on
     regions = enclosed_regions(built.entries)
     outside, inside, stats = cut_ground_under_buildings(walked_on, regions)
     for name, sp in outside.items():
@@ -106,7 +109,7 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
     add_things(scene, "structures", by_model.get("structures", []), "Structures", "structure", r"([a-z]+\d+)_\d+")
     door_sources, entrances = collect_doors(ROOT), collect_entrances_noted(ROOT)
     roof_cover = next((s.rgba for s in ground_shapes if s.name == "roofs"), NO_ROOF_COVER)
-    world = World(truth, levels, door_sources["records"], collect_low_parts(ROOT), entrances["by_building"], roof_cover, door_snap)
+    world = World(truth, levels, door_sources["records"], collect_beside("low_parts"), collect_beside("sunken"), entrances["by_building"], roof_cover, door_snap)
     built, building_models = add_buildings(scene, by_model, world)
     cut_ground(scene, built, walked_on)
     panels, panels_opened = add_fronts(scene, built, fronts, keep_door_panels)

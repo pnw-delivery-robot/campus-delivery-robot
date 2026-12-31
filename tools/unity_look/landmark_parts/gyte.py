@@ -76,6 +76,19 @@ LOBBY_E, LOBBY_EG = ((84.05, 85.58),), ((83.32, 83.93), (85.71, 86.32))         
 ROOF_STEP = 88.5                                         # the south wing's roof meets the east wing's (lidar)
 
 
+# below the ground (`sunken` of the truth manifest gives outlines and depths): retaining walls 0.2 m thick inside the outline
+PIT_W, PIT_TOP = 0.2, 0.1                                # and their tops over the ground (lidar: 0.06 to 0.1 m)
+CROSS = {"window well along the west block's north wall": (-110.8, -104.2),         # walls across the wells (floor plan)
+         "window well along the west block's south wall": (-121.4, -113.5, -90.25)}
+LOT = -0.15                                              # the car park's asphalt, a kerb below the ground beside the building
+TURN = -0.71                                             # the basement ramp's turn (lidar 0.55 to 0.57 m below its head)
+LINK_BASE = (136.65, 137.65)                             # the basement door in the link's east wall
+YARD_DOOR = (125.25, 126.2)                              # the door in the low block's west wall, down in the yard
+S_DOOR, S_LAND, S_FOOT, S_UP = (-116.3, -114.7), (-116.6, -114.4), -118.65, 1.4     # south door, its landing and steps
+COURT_UP, COURT_RAMP, COURT_W = 1.0, (89.4, 101.6), 1.6     # the ramp along the courtyard's west wall: lidar 0.98 to 1.0 m
+PLANTERS = (((-131.9, -130.35, 86.1, 91.3), 1.26, 1.1), ((-90.35, -84.1, 72.6, 74.25), 0.95, 0.9))   # rim and soil (lidar)
+
+
 def rect(x0, x1, y0, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
@@ -212,6 +225,153 @@ def open_join(w, others, lo, keep=0.0):
         w.ops.append(dict(s0=s0, s1=s1, z0=lo, z1=min(top, w.z1), fill="hole", frame=None, recess=0.0))
 
 
+class Below:
+    """What stands in the ground's openings: heights are above the ground g, everything goes into the looks m and the collider hit."""
+
+    def __init__(self, kit, m, hit, g):
+        self.kit, self.both, self.g = kit, (m, hit), g
+
+    def block(self, r, z0, z1, mat="concrete_light"):
+        for m in self.both:
+            self.kit.prism(m, mat, rect(*r), self.g + z0, self.g + z1)
+
+    def rail(self, *pts, z=PIT_TOP):
+        for m in self.both:
+            self.kit.pipe_rail(m, [(*p[:2], self.g + (p[2] if len(p) > 2 else z)) for p in pts])
+
+    def face(self, p0, p1, z0, z1, mat="concrete_light", draw=None):
+        """The building's wall going on below the ground, seen from the right of p0 -> p1."""
+        w = Wall(self.kit, self.both[0], p0, p1, self.g + z0, self.g + z1, mat=mat)
+        if draw:
+            draw(w)
+        w.done(self.both[1])
+
+
+def window_well(bl, name, r, d, house, gaps=()):
+    """A window well: floor, retaining walls and a rail on its three open sides. house: the side of r the building's wall is
+    on, 0 west, 1 east, 2 south, 3 north. gaps: stretches along the long side where something else closes it."""
+    x0, x1, y0, y1 = r
+    w = PIT_W
+    bl.block(r, -d - 0.1, -d)
+    walls = [(x0, x0 + w, y0, y1), (x1 - w, x1, y0, y1), (x0, x1, y0, y0 + w), (x0, x1, y1 - w, y1)]
+    long = (0, 1) if house < 2 else (2, 3)
+    for k in range(4):
+        if k == house:
+            continue
+        a = list(walls[k])
+        if k not in long:                                # the short ends stand between the long wall and the building
+            j = 0 if house < 2 else 2
+            a[j], a[j + 1] = (a[j] + w, a[j + 1]) if house in (1, 3) else (a[j], a[j + 1] - w)
+        bl.block(a, -d, PIT_TOP)
+    for x in CROSS.get(name, ()):
+        bl.block((x - w / 2, x + w / 2, y0 + (w if house == 3 else 0), y1 - (w if house == 2 else 0)), -d, 0.0)
+    bl.face(*{0: ((x0, y0), (x0, y1)), 1: ((x1, y1), (x1, y0)), 2: ((x1, y0), (x0, y0)), 3: ((x0, y1), (x1, y1))}[house], -d, 0.0)
+    h = w / 2
+    ring = {0: ((x0, y0 + h), (x1 - h, y0 + h), (x1 - h, y1 - h), (x0, y1 - h)), 1: ((x1, y0 + h), (x0 + h, y0 + h), (x0 + h, y1 - h), (x1, y1 - h)),
+            2: ((x0 + h, y0), (x0 + h, y1 - h), (x1 - h, y1 - h), (x1 - h, y0)), 3: ((x0 + h, y1), (x0 + h, y0 + h), (x1 - h, y0 + h), (x1 - h, y1))}[house]
+    if gaps:
+        (a, c), = gaps                                   # (the wells with a gap run along x)
+        bl.rail(ring[0], ring[1], (a, ring[1][1]))
+        bl.rail((c, ring[1][1]), ring[2], ring[3])
+    else:
+        bl.rail(*ring)
+
+
+def basement_ramp(kit, bl, g, d):
+    """North of the building, east of the link: a stair down from the car park and a ramp that turns once, both to the
+    basement door in the link's east wall."""
+    low = -d - 0.15
+    bl.block((-70.2, -67.8, 136.0, 139.5), low, -d)                                  # the landing at the door
+    for k in range(1, 8):                                                            # eight risers up to the car park
+        y1 = 136.0 - (136.0 - 133.85) * (k - 1) / 7
+        bl.block((-70.2, -68.0, y1 - (136.0 - 133.85) / 7, y1), low, -d + (d + LOT) * k / 8)
+    for a, c, w, za, zb in (((-66.0, 135.275), (-58.9, 135.275), 1.25, LOT, TURN), ((-58.9, 136.7), (-68.0, 136.7), 1.2, TURN, -d)):
+        kit.flight(bl.both, "concrete_light", a, c, w, g + za, g + zb, g + low)
+    bl.block((-67.8, -66.0, 134.4, 135.9), low, LOT)                                  # its head, level with the asphalt
+    bl.block((-58.9, -57.0, 134.65, 137.3), low, TURN)
+    for r in ((-66.0, -56.8, 134.4, 134.65), (-57.0, -56.8, 134.65, 137.3), (-67.8, -56.8, 137.3, 137.5), (-67.8, -58.9, 135.9, 136.1),
+              (-68.0, -67.8, 133.85, 136.1), (-68.0, -67.8, 137.3, 139.3), (-70.2, -67.8, 139.3, 139.5)):
+        bl.block(r, low, PIT_TOP)
+    bl.rail((-66.0, 134.52), (-56.9, 134.52), (-56.9, 137.4), (-67.9, 137.4), (-67.9, 139.4), (-70.15, 139.4))
+    bl.rail((-58.9, 136.0), (-67.9, 136.0), (-67.9, 133.9))
+    bl.face((-70.2, 133.85), (-70.2, 139.5), -d, 0.9, LINK_BRICK,
+            lambda w: w.door(*LINK_BASE, g - d + 0.01, g - d + 2.1, leaves=1, glass=False, stone=True))
+
+
+def yard(bl, r, d):
+    """The sunken yard west of the low block: a stair down along the west block's wall and a door at its foot."""
+    x0, x1, y0, y1 = r
+    bl.block(r, -d - 0.1, -d)
+    for k in range(1, 15):                                                           # fifteen risers down to the east
+        a = x0 + 0.1 + 4.0 * (k - 1) / 14
+        bl.block((a, a + 4.0 / 14, y0, 126.3), -d, -d * k / 15)
+    bl.block((x0, x0 + 0.1, y0, 126.3), -d, 0.0)
+    bl.block((x0, -93.0, 126.3, 126.6), -d, PIT_TOP)
+    bl.block((x0, x0 + 0.25, 126.6, y1), -d, PIT_TOP)
+    bl.rail((-93.05, 126.45), (x0 + 0.12, 126.45), (x0 + 0.12, y1 - 0.05))
+    bl.face((x1, y0), (x0, y0), -d, 0.0)
+    bl.face((x0, y1), (x1, y1), -d, -0.3)
+    bl.face((x1, y1), (x1, y0), -d, -0.3, draw=lambda w: w.door(*YARD_DOOR, bl.g - d + 0.01, bl.g - d + 2.1, leaves=1, glass=False))
+
+
+def shaft(bl, r, d):
+    """An air shaft beside the lower block: open, a grating's frame round it."""
+    x0, x1, y0, y1 = r
+    bl.block(r, -d - 0.1, -d)
+    for q in ((x0, x0 + PIT_W, y0, y1), (x0 + PIT_W, x1, y0, y0 + PIT_W), (x0 + PIT_W, x1, y1 - PIT_W, y1)):
+        bl.block(q, -d, PIT_TOP)
+    bl.face((x1, y1), (x1, y0), -d, -0.3)
+    bl.rail((x1, y0 + 0.1), (x0 + 0.1, y0 + 0.1), (x0 + 0.1, y1 - 0.1), (x1, y1 - 0.1))
+
+
+def court_ramp(kit, bl, g, x0):
+    """Along the courtyard's west wall: a ramp up to the raised door, its landing and its rails."""
+    (a, c), x1 = COURT_RAMP, x0 + COURT_W
+    xm = (x0 + x1) / 2
+    kit.flight(bl.both, "concrete_light", (xm, c), (xm, a), COURT_W, g + COURT_UP, g, g - 0.1)
+    bl.block((x0, x1, c, 104.1), -0.1, COURT_UP)
+    e = x1 - 0.06
+    bl.rail((e, a, 0.0), (e, c, COURT_UP), (e, 104.04, COURT_UP), (x0 + 0.05, 104.04, COURT_UP))
+
+
+def south_door(bl):
+    """The south door stands at the raised first floor, on a landing across the window well, with steps up from the west."""
+    (a, c), z = S_LAND, S_UP
+    bl.block((a, c, 73.0, 74.3), -0.2, z)
+    bl.block((a, c, 74.3, 75.5), z - 0.2, z)                                         # over the well
+    for k in range(1, 8):                                                            # eight risers up to the east
+        u = S_FOOT + (a - S_FOOT) * (k - 1) / 7
+        bl.block((u, u + (a - S_FOOT) / 7, 73.0, 74.3), -0.2, z * k / 8)
+    bl.rail((S_FOOT + 0.1, 73.06, z / 8), (a, 73.06, z), (c - 0.06, 73.06, z), (c - 0.06, 75.45, z))
+    bl.rail((S_FOOT + 0.1, 74.24, z / 8), (a, 74.24, z), (a + 0.02, 75.45, z))
+
+
+def below_ground(kit, b, g, x_court):
+    """Everything in the openings of the ground round the building, and the raised doors' ramp and steps beside them."""
+    m, hit = kit.mesh(), kit.mesh()
+    bl = Below(kit, m, hit, g)
+    for q in b["sunken"]:
+        E, N = ([p[k] for p in q["outline"]] for k in ("e", "n"))
+        r, d, name = (min(E), max(E), min(N), max(N)), q["depth_m"], q["name"]
+        if name.startswith("basement door"):
+            basement_ramp(kit, bl, g, d)
+        elif name.startswith("sunken yard"):
+            yard(bl, r, d)
+        elif name.startswith("shaft"):
+            shaft(bl, r, d)
+        else:
+            side = 1 if "west wall" in name or "courtyard's east" in name else 3
+            window_well(bl, name, r, d, side, [(S_FOOT, S_LAND[1])] if "south wall" in name else ())
+    court_ramp(kit, bl, g, x_court)
+    south_door(bl)
+    for (x0, x1, y0, y1), rim, soil in PLANTERS:
+        for q in ((x0, x1, y0, y0 + 0.2), (x0, x1, y1 - 0.2, y1), (x0, x0 + 0.2, y0 + 0.2, y1 - 0.2), (x1 - 0.2, x1, y0 + 0.2, y1 - 0.2)):
+            bl.block(q, -0.2, rim, BRICK)
+        bl.block((x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2), -0.2, soil, "mulch")
+    kit.node("lmk_gyte_below_ground", m, "building_wall", building_id=b["id"])
+    kit.collider("lmk_gyte_below_ground_collision", hit, surface="building", building_id=b["id"])
+
+
 def build(kit):
     b, an = kit.building("Gyte Science"), kit.building("Gyte Annex")
     kit.replaces_building(b)
@@ -275,6 +435,7 @@ def build(kit):
     w = Wall(kit, walls, (X0, Y0), (XS, Y0), g, Z(TOP))                         # south side: low windows only
     for a, c in S_GR:
         w.group(a, c, (Z(GR[0]), Z(GR[1])), n=3 if c - a < 5 else 4)
+    w.door(*S_DOOR, Z(S_UP + 0.01), Z(S_UP + 2.1), stone=True)
     w.done(hit)
     Wall(kit, walls, (XS, Y0), (XS, YS), g, Z(TOP)).done(hit)
     w = Wall(kit, walls, (XN, YN), (XN, YW), g, Z(TOP))
@@ -302,18 +463,10 @@ def build(kit):
         w.group(a, c, (Z(F1[0]), Z(F1[1])), n=1)
     for a, c in C_WEST2:
         w.group(a, c, (Z(F2[0]), Z(F2[1])), n=1)
-    w.door(*C_DOOR, Z(0.01), Z(2.15), leaves=1)                                # into the court (floor plan)
-    c0, c1 = w.span(*C_DOOR)                     # Street View: a flat dark-edged overhang over it, a railing to it
-    w.box("concrete_light", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.75), 0.0, 1.2, faces="all")
-    w.box("steel_dark", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.8), 1.2, 1.26, faces="all")
-    r0, r1, out = 1.0, c0 - 0.3, 1.4
-    pt = lambda s_: (CX0 + out, CY0 + s_)
-    for z in (0.55, 1.05):
-        kit.beam(walls, "steel_dark", (*pt(r0), Z(z)), (*pt(r1), Z(z)), 0.045, 0.045)
-    k = max(2, round((r1 - r0) / 1.5))
-    for i in range(k + 1):
-        p = pt(r0 + (r1 - r0) * i / k)
-        kit.beam(walls, "steel_dark", (*p, Z(0.0)), (*p, Z(1.05)), 0.045, 0.045)
+    w.door(*C_DOOR, Z(COURT_UP + 0.01), Z(COURT_UP + 2.1), leaves=1)           # into the court, at the head of its ramp
+    c0, c1 = w.span(*C_DOOR)                     # Street View: a flat dark-edged overhang over it (its top: lidar)
+    w.box("concrete_light", c0 - 0.6, c1 + 0.6, Z(3.3), Z(3.5), 0.0, 1.2, faces="all")
+    w.box("steel_dark", c0 - 0.6, c1 + 0.6, Z(3.3), Z(3.55), 1.2, 1.26, faces="all")
     w.done(hit)
     w = Wall(kit, walls, (CX1, CY1), (CX1, CY0), g, Z(TOP))                     # courtyard, east side
     for z in (F1, F2):
@@ -477,6 +630,8 @@ def build(kit):
     def link_east(w):
         windows(LINK_E)(w)
         w.door(*LINK_SIDE, Z(UP), Z(UP + 2.1), leaves=1, glass=False, stone=True)
+        s0, s1 = w.span(133.85, 139.5)                   # below, the wall down to the basement door (basement_ramp)
+        w.ops.append(dict(s0=s0, s1=s1, z0=w.z0, z1=Z(0.9), fill="hole", frame=None, recess=0.0))
 
     def entrance(w):
         for a, c in NE_DOORS:
@@ -536,6 +691,8 @@ def build(kit):
     kit.node("lmk_gyte_annex_north_parts", ax, "building_wall", building_id=an["id"])
     kit.collider("lmk_gyte_annex_north_parts_collision", axhit, surface="building", building_id=an["id"])
 
+    below_ground(kit, b, g, CX0)
+
     lid, plan = "2018 lidar, heights above the ground", "floor plan, exterior only"
     sv, photos = "worlds_src/street_view/gyte.yaml (Jul 2011, in words)", "public walking-tour video of 2024, in words"
     kit.note("upper floor round the court: the long band on the south wing's north wall (x -75.4 to -35.0), a third group on "
@@ -546,8 +703,6 @@ def build(kit):
     kit.note("the court door is a single glazed door in a pale frame under a flat dark-edged overhang, reached along the "
              "court's west wall past its three stone-framed windows by a walk with a railing on posts on its court side",
              "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-19)", "seen")
-    kit.note("the overhang's size (0.6 m past the door each side, 1.2 m deep, at 2.55 m), the railing 1.4 m out from 1 m north "
-             "of the court's south-west corner to 0.3 m short of the door, and the walk kept at court level (it may stand higher)", "chosen", "guess")
     kit.note("outline, courtyard, open floor under the south wing (3.0 m clear), its 11 + 8 round columns and three doors: "
              "kept from the truth layer", "campus_manifest.json; worlds_src/pnw_hammond_building_details.yaml", "stated")
     kit.note("the tall block's east wall at x -21.15, 0.85 m past the truth outline, over the annex roof and the open "
@@ -582,16 +737,19 @@ def build(kit):
     kit.note("the link: lighter brick, window heights 2.95 to 4.6 m; the roof's two posts and the rails; sills of the "
              "raised doors 1.55 m (dock 1.4 m), door heights; kinds of the doors; plain brick on the low blocks",
              photos + "; chosen", "guess")
-    kit.note("not drawn: the sunken yard west of the low block (x -97 to -91, y 125.3 to 128.6, its floor 2.7 m below the "
-             "ground): the truth ground has no sunken parts", lid + "; 2023 aerial", "measured")
     kit.note("the flat roof east of the link (x -70.2 to -67.55, y 133.35 to 138.95, top 2.61 m)", lid + " (33 returns, 2.59 to "
              "2.65 m); 2023 aerial", "measured")
-    kit.note("that roof is 0.2 m thick, on two posts at its outer corners, open below: what stands under it is not seen",
-             "chosen", "guess")
-    kit.note("not drawn: the ramp east of that roof goes down, not up: a level landing at the ground (x -67.7 to -65.9, y 134.3 to "
-             "136.2), a run east down to -0.56 m at x -59.1 (y 135 to 136.1, 1:13), a turn there (x -59.1 to -57, 0.6 m below "
-             "the walk's end, a wall between them) and a run back west down to -1.27 m at x -67.2 under the roof (y 136.1 to "
-             "137.3, 1:12); no stair is seen. The ground is flat paving here until the truth and ground layers are cut open for "
-             "it, and a walk line runs over it", lid + "; 2023 aerial (the dark wedges are its walls' shadows)", "measured")
+    kit.note("that roof is 0.2 m thick, on two posts at its outer corners", "chosen", "guess")
+    kit.note("under it the basement door in the link's east wall, a stair of eight risers down to it from the car park and a ramp that "
+             "comes down from x -66, turns at x -58 and runs back under the roof: outline", plan, "measured")
+    kit.note("their heights: the ramp level with the asphalt at x -66, 0.57 to 0.59 m down at its turn, 1.28 m down at x -67.5; the "
+             "landing 1.26 m down", lid, "measured")
+    kit.note("the sunken yard's floor 2.7 m down with its stair; window wells 1.75 to 2.05 m down along the west block, 1.4 m along "
+             "the courtyard; the shaft 2.55 m down; the planters' rims", lid, "measured")
+    kit.note("their outlines and cross walls, the doors down there, the south door with its landing and steps, the courtyard ramp", plan, "measured")
+    kit.note("the courtyard ramp's rise of 1.0 m to its landing and the south landing 1.4 m up; both start from the model's one ground "
+             "level, though the real courtyard lies 0.6 m higher than the north side", lid, "measured")
+    kit.note("numbers of risers and heights of the doors below ground, a pipe rail on every open edge (one was seen on the "
+             "west side), walls 0.2 m thick, the wells' walls plain concrete, the overhang 1.2 m deep", "chosen", "guess")
     kit.note("Gyte Building on the glass of the north-west entrance; colours of brick, stone, roof and glass block",
              photos, "seen")

@@ -52,7 +52,8 @@ class World:
     truth: dict                 # the generator's truth.json
     levels: Levels
     doors: list                 # collect_doors()["records"]
-    low_parts: dict             # collect_low_parts()
+    low_parts: dict             # collect_beside("low_parts")
+    sunken: dict                # collect_beside("sunken")
     entrances: dict             # collect_entrances_noted()["by_building"]
     roof_cover: tuple           # the colour of a roof that has none of its own
     door_snap: float
@@ -213,6 +214,7 @@ def add_building(scene: Scene, built: Built, world: World, bid: str, model: str,
     outline, *holes = block.regions[-1].loops()
     built.entries.append({
         "low_parts": world.low_parts.get(name, []),
+        "sunken": world.sunken.get(name, []),
         "id": bid, "sdf_model": model, "name": name, "height_m": round(h, 3), "roof_u": round(h, 3),
         "roof_thickness_m": ROOF_T, "ground_u": round(g_u, 3), "floor_u": floor_u, "wall_thickness_m": WALL_T,
         "interior_empty": True, "offset_clean": not problems, "offset_notes": sorted(set(problems)),

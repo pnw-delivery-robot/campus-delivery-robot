@@ -32,14 +32,16 @@ buildings:
           one and a half doors".
         confidence: "that it exists, on which side, its length and depth: high; height: low"
     columns:
-      - row: {from: [-49.05, 18.25], to: [11.46, 18.25], count: 7}
+      - row: {from: [-49.05, 18.25], to: [7.34, 18.25], count: 8}
         shape: square
         size_m: 0.9
         color: [0.55, 0.3, 0.22]
         source: >-
-          count: 8 square red-brown brick piers seen (Street View Jul 2011; could be 7 or 9, trees block any
-          single view). Positions: spread evenly, estimated; the eighth, at x = 21.55, stands in the closed wall
-          east of the end wall (24 Dec 2026) and is only drawn on it. Size: estimated from "a little wider than a door leaf".
+          twelve along the whole front, eight under the walkway and the ninth on its end wall (drawn by
+          landmark_parts/sulb.py): floor plan, exterior only
+          (31 Dec 2026; also counted on the 2023 aerial). 8.05 m apart here, 7.95 m really: spread over this outline, at most
+          0.75 m off. Until then seven, 10.1 m apart, from a count of eight in Street View (Jul 2011, trees in every view).
+          Size: estimated from "a little wider than a door leaf".
       - row: {from: [-1.65, -32.95], to: [22.14, -32.95], count: 4}
         shape: square
         size_m: 0.9
@@ -89,26 +91,26 @@ buildings:
       - {name: east 7, at: [40.0, 10.95], facing: east, kind: "door", source: "floor plan, exterior only; drawn by landmark_parts/sulb.py (sulb_door08)"}
       - {name: east 8, at: [55.0, -8.6], facing: east, kind: "door under a flat concrete canopy at the head of a curved ramp with rails (kind not seen)", source: "the bay between the two lean-tos is open to the sky, paved and 0.8 to 0.9 m over the service court (2018 lidar), and the ramp leads into it (2023 aerial); Street View Jul 2011, in words: a canopied door at the head of a switchback ramp beyond the end of the lean-to. Where in the bay the door is: a guess. Until 30 Dec 2026 it was drawn at y 8.1, where the lidar has lawn 0.9 m up and no ramp. The floor plan's double door at y 2.4 opens into the lean-to"}
     furniture:
-      - {kind: slab_bench, at: [-47.07, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-44.01, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-40.95, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-36.98, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-33.92, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-30.86, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-26.9, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-23.84, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-20.77, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-16.81, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-13.75, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-10.69, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-6.73, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-3.66, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: slab_bench, at: [-0.6, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
-      - {kind: round_table, at: [-33.92, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
-      - {kind: round_table, at: [-23.84, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
-      - {kind: round_table, at: [-13.75, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
-      - {kind: round_table, at: [-3.66, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
-      - {kind: bin, at: [12.36, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
+      - {kind: slab_bench, at: [-47.05, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-45.02, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-43.0, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-38.99, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-36.96, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-34.95, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-30.94, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-28.91, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-26.89, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-22.88, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-20.85, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-18.83, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-14.83, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-12.8, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-10.78, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: round_table, at: [-36.96, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-28.91, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-20.85, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-12.8, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: bin, at: [8.2, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
       - {kind: bin, at: [14.6, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
       - {kind: bin, at: [-44.4, 10.8], source: "seen: a concrete bin beside door C-2 (Street View Jul 2011); position estimated"}
     seen_not_built:
@@ -136,8 +138,8 @@ buildings:
         confidence: "that it exists and where: high; the west end and the height: low"
     courtyards:
       - name: the courtyard ("a hole in the middle")
-        pts: [[-75.5, 90], [-32.5, 90], [-32.5, 105.5], [-75.5, 105.5]]
-        source: "measured: 2018 lidar, ground returns inside the roof outline, +/- 0.5 m. Seen from the open floor (Street View Jul 2011): lawn, mulch beds, trees, benches, entered at ground level along its whole south edge"
+        pts: [[-76.4, 90], [-32.5, 90], [-32.5, 105.5], [-76.4, 105.5]]
+        source: "measured: 2018 lidar, ground returns inside the roof outline, +/- 0.5 m; its west wall: floor plan, exterior only, and the lidar's roof edge there (x -76.5 to -76.3; until 31 Dec 2026 drawn at -75.5). Seen from the open floor (Street View Jul 2011): lawn, mulch beds, trees, benches, entered at ground level along its whole south edge"
     columns:
       - row: {from: [-23.0, 80.25], to: [-79.0, 80.25], count: 11}
         shape: round
@@ -173,6 +175,7 @@ buildings:
       # the outer wall (exterior only, D-026), walks meeting the wall on the 2023 15 cm aerial and Street View (kinds
       # only); `at` is on the truth outline: a door behind a porch or canopy is written at the porch's front
       - {name: west 1, at: [-129.0, 93.58], facing: west, kind: "double glass door", source: "floor plan, exterior only; drawn by landmark_parts/gyte.py (gyte_door01)"}
+      - {name: south 3, at: [-115.5, 75.5], facing: south, kind: "double door at the raised first floor, on a landing with steps", source: "floor plan, exterior only; 2018 lidar: a level landing 1.4 m above the ground; drawn by landmark_parts/gyte.py"}
       - {name: north 2, at: [-120.09, 125.0], facing: north, kind: "two glass doors", source: "floor plan, exterior only; 2023 15 cm aerial: a walk meets the wall here; drawn by landmark_parts/gyte.py (gyte_door02a+door02b)"}
     # low parts joined to the building outside its outline (the outline is its tall roof; one height a building). The
     # landmark draws them (landmark_parts/gyte.py); here they only say where the ground is the building's own
@@ -190,6 +193,46 @@ buildings:
       - name: north-east entrance block
         pts: [[-26, 122.5], [-22, 122.5], [-22, 127], [-20.9, 127], [-20.9, 127.65], [-26, 127.65]]
         source: "measured: 2018 lidar, roof 5.1 m above the ground, parapet 5.55 m; 2023 aerial; wall line: floor plan, exterior only"
+    # openings in the ground against the building (31 Dec 2026): the truth and ground layers leave the ground out inside `pts`
+    # (tools/truth_layer/ground_cut.py, tools/unity_look/ground.py) and landmark_parts/gyte.py builds what is down there, its
+    # retaining walls inside `pts`. depth_m: the floor below the ground beside it. The cart keeps out: every open edge has a rail.
+    sunken:
+      - name: basement door north of Gyte, its stair and its ramp
+        pts: [[-70.2, 133.85], [-67.8, 133.85], [-67.8, 134.4], [-56.8, 134.4], [-56.8, 137.5], [-67.8, 137.5], [-67.8, 139.5], [-70.2, 139.5]]
+        depth_m: 1.41
+        source: "stated: Jih, 31 Dec 2026 (the door and stairs in the parking lot go down to the basement). Outline: floor plan, exterior only. Depth: 2018 lidar, the ramp 1.28 m below the asphalt at x -67.5; its head lies level with the asphalt, no kerb (2023 aerial, 2018 lidar)"
+      - name: sunken yard west of the low block, its stair and its door
+        pts: [[-97.1, 125.0], [-90.95, 125.0], [-90.95, 128.75], [-97.1, 128.75]]
+        depth_m: 2.7
+        source: "measured: 2018 lidar, floor 2.64 to 2.73 m below the ground (+/- 0.05); outline: floor plan, exterior only"
+      - name: shaft at the lower block's north-west corner
+        pts: [[-99.35, 135.0], [-97.6, 135.0], [-97.6, 137.0], [-99.35, 137.0]]
+        depth_m: 2.55
+        source: "measured: 2018 lidar, 2.54 to 2.55 m below the ground; outline: floor plan, exterior only"
+      - name: window well along the west block's north wall
+        pts: [[-116.85, 125.0], [-98.1, 125.0], [-98.1, 126.5], [-116.85, 126.5]]
+        depth_m: 1.8
+        source: "measured: 2018 lidar, 1.76 to 1.80 m below the ground, its outer edge y 126.5; its ends: floor plan, exterior only"
+      - name: window well along the west wall, north of the entrance
+        pts: [[-130.3, 97.7], [-129.0, 97.7], [-129.0, 123.1], [-130.3, 123.1]]
+        depth_m: 1.8
+        source: "measured: 2018 lidar, 1.75 to 1.84 m below the ground; outline: floor plan, exterior only; seen with a rail (Street View Jul 2011)"
+      - name: window well along the west wall, south of the entrance
+        pts: [[-130.3, 86.15], [-129.0, 86.15], [-129.0, 91.2], [-130.3, 91.2]]
+        depth_m: 1.75
+        source: "measured: 2018 lidar, 1.69 to 1.78 m below the ground; outline: floor plan, exterior only"
+      - name: window well along the west block's south wall
+        pts: [[-127.9, 74.3], [-84.1, 74.3], [-84.1, 75.5], [-127.9, 75.5]]
+        depth_m: 2.05
+        source: "measured: 2018 lidar, 2.00 to 2.10 m below the ground; its ends: floor plan, exterior only"
+      - name: window well along the courtyard's north wall
+        pts: [[-75.4, 104.2], [-32.5, 104.2], [-32.5, 105.5], [-75.4, 105.5]]
+        depth_m: 1.4
+        source: "measured: 2018 lidar, 1.36 to 1.42 m below the courtyard; its ends: floor plan, exterior only"
+      - name: window well along the courtyard's east wall
+        pts: [[-33.4, 95.0], [-32.5, 95.0], [-32.5, 104.2], [-33.4, 104.2]]
+        depth_m: 1.4
+        source: "measured: 2018 lidar, 1.37 to 1.39 m below the courtyard at its north end; outline: floor plan, exterior only"
     seen_not_built:
       - "one framed brick paver panel per bay down the middle of the open floor; a flat white ceiling with round lights"
       - "the glass lobby (G-3) at the north-west corner of the open floor; a short handrail near it on the courtyard side"

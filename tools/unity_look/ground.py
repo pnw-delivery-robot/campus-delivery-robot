@@ -75,6 +75,7 @@ sys.path.insert(0, str(HERE.parent))
 import campus_ground as cg  # noqa: E402
 import campus_markings  # noqa: E402
 import campus_paint  # noqa: E402
+from truth_layer.ground_cut import sunken_areas  # noqa: E402 - the path is set above
 
 GX0, GY1, GRES, GW, GH = cg.X0, cg.Y1, cg.RES, cg.W, cg.H     # the generator's ground grid (tools/campus_ground.py)
 BOX = (GX0, GY1 - GH * GRES, GX0 + GW * GRES, GY1)           # e0, n0, e1, n1 of the generated ground
@@ -340,12 +341,12 @@ def walk_segments(inp: Inputs):
     return segs
 
 
-def kerb_lines(inp: Inputs, R, RAMPS, ramps):
-    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and how wide the kerb's top is at both ends."""
+def kerb_lines(inp: Inputs, R, RAMPS, ramps, pits):
+    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and how wide the kerb's top is at both ends; none in `pits`."""
     # curb faces: the raised ground's outline wherever a face shows (against a car surface, or beside a ramp
     # below its top), not along the edge of the generated ground
     inner = box(BOX[0] + 1e-3, BOX[1] + 1e-3, BOX[2] - 1e-3, BOX[3] - 1e-3)
-    lines = shapely.intersection(R.boundary, inner)
+    lines = shapely.intersection(R.boundary, shapely.difference(inner, pits))
     segs = []
     for ln in shapely.get_parts(shapely.line_merge(lines) if lines.geom_type != "LineString" else lines):
         c = np.asarray(ln.coords)
@@ -431,9 +432,11 @@ def build_regions(inp: Inputs):
     CAR = clean(shapely.difference(BOXG, shapely.union(R, RAMPS)), 1e-4)
     log(f"ramps {len(ramps)}: {RAMPS.area:.1f} m2; car surfaces {CAR.area:.0f} m2")
 
-    faces, face_n, wide = kerb_lines(inp, R, RAMPS, ramps)
+    # openings in the ground against a building (window wells, a stair down to a basement door): no ground at all
+    pits = sunken_areas(inp.manifest["buildings"])
+    faces, face_n, wide = kerb_lines(inp, R, RAMPS, ramps, pits)
     FL = MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces])
-    CHAMF, CURB_TOP = kerb_tops(R, faces, face_n, wide)
+    CHAMF, CURB_TOP = (shapely.difference(g, pits) for g in kerb_tops(R, faces, face_n, wide))
     BAND = shapely.union(CURB_TOP, CHAMF)
 
     TURF = turf_region(inp)
@@ -487,6 +490,7 @@ def build_regions(inp: Inputs):
     ground = shapely.union(LAWN, WALK_ALL)
     SLABS = {bid: clean(shapely.intersection(ground, fp), 1e-6) for bid, fp in SLABS.items()}
     SLABS = {bid: s for bid, s in SLABS.items() if not s.is_empty}
+    ENCL = shapely.union(ENCL, pits)
     LAWN = clean(shapely.difference(LAWN, shapely.union(ENCL, OPEN_SLAB)), 1e-6)
     WALK_ALL = clean(shapely.difference(WALK_ALL, ENCL), 1e-6)
     # scraps of lawn no mower ever sees: a detached piece under 2 m2 with paving along more than half its edge, and a
@@ -510,7 +514,7 @@ def build_regions(inp: Inputs):
     PADS = pads_to_the_kerb(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")) if pads_src else Polygon()
     low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
     LOWL = clean(shapely.intersection(shapely.difference(CAR, PADS), shapely.union_all(low_src)), 0.05) if low_src else Polygon()
-    ASPH = clean(shapely.difference(CAR, shapely.union(PADS, LOWL)), 1e-4)
+    ASPH = clean(shapely.difference(CAR, shapely.union_all([PADS, LOWL, pits])), 1e-4)
     PARK = shapely.union_all([shapely.make_valid(Polygon(p)) for p in inp.osm["parking"]])
     log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
     return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "LOWL": LOWL, "PARK": PARK,

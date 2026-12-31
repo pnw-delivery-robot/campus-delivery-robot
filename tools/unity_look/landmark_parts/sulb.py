@@ -3,7 +3,7 @@
 Orange-red brick piers the full height of the long sides with pale panels and dark slits between them, a tan
 ribbed band under the roof, the open walkway along the north side (the cart's route starts there), the glazed
 south entrances under their low roof, the curved drop-off roof on square brick piers, the dock roof, the roof
-plant block, the silver sculpture in the loop (its flagpole is drawn by signs.py). Walls, the open floor, its eight piers, the south
+plant block, the silver sculpture in the loop (its flagpole is drawn by signs.py). Walls, the open floor, its nine piers, the south
 pier row and the low roof stand where the truth layer has them. Heights: 2018 lidar. Where slits, windows and
 doors are along the outer wall: "floor plan, exterior only". The rest: public photos and the 2023 aerial, looked
 at, never copied. Simulation only.
@@ -31,10 +31,9 @@ CLEAR, CEIL, DECK = 3.05, 3.40, 4.30     # under the edge beam (the truth layer 
 BAND, ROOF, TOP = 12.3, 13.3, 14.0       # foot of the ribbed band (seen), roof, parapet
 E_ROOF, E_TOP, WELL = 11.3, 11.6, 8.7    # east block; the sunk roof of its north part
 PH = (-25.5, 16.0, -17.0, 3.5, 17.65)    # roof plant block: x0, x1, y0, y1, top
-# The seven walkway piers of the truth layer (worlds_src/pnw_hammond_building_details.yaml), which the cart's clear
-# way is built on, and an eighth in the wall east of the walkway's end. The real building has twelve at 7.95 m from -48.4 to 38.8 ("floor plan, exterior
-# only", and counted on the 2023 aerial): a change for the truth layer first, then this one line.
-PIERS_N = tuple(round(-49.05 + 10.0857 * i, 2) for i in range(8)) + (30.55, 39.55)
+# The front's twelve piers, evenly over the model's outline (the plan's stand 7.95 m apart, at most 0.75 m off these); the
+# truth layer has the first nine, those of the walkway (worlds_src/pnw_hammond_building_details.yaml).
+PIERS_N = tuple(round(-49.05 + 8.055 * i, 2) for i in range(12))
 PIERS_BACK = (-40.6, -32.6, -24.7, -16.8, -8.9)       # on the walkway's back wall: "floor plan, exterior only"
 WEST_BAY = 12.2                           # south edge of the west wall's panel bay
 PIERS_S = (-49.05, -41.1, -33.1, -25.15, -17.2)      # south side, west part: free of the truth layer, so the real ones
@@ -236,7 +235,7 @@ def build(kit):
     # ground floor east of the walkway: three glazed bays between the piers over a brick apron
     p0, p1 = (X1, yp), (XEND, yp)
     bays = [op(p0, p1, a + PIER / 2, c - PIER / 2, Z(0.9), Z(CLEAR), cols=5, **glass)
-            for a, c in zip((XEND - 0.45,) + PIERS_N[7:], PIERS_N[7:])]
+            for a, c in zip(PIERS_N[8:], PIERS_N[9:])]
     facade(kit, walls, BRICK, p0, p1, g, Z(DECK), bays, zones=[(Z(CLEAR), Z(DECK), CONC)])
     # -- west side --------------------------------------------------------------------------------------------
     p0, p1 = (X0, YN), (X0, Y0)
@@ -374,7 +373,7 @@ def build(kit):
     kit.cap(hit, "steel_grey", fp, b["floor_u"], True)
     kit.cap(hit, "steel_grey", bump, b["floor_u"], False)
     kit.cap(hit, "steel_grey", bump, Z(LOW_ROOF[4]), True)
-    for x in PIERS_N[:7]:
+    for x in PIERS_N[:9]:
         kit.box(hit, "steel_grey", (x, YN - PIER / 2, Z(CLEAR / 2)), (PIER, PIER, CLEAR))
     kit.node("lmk_sulb_walls", walls, "building_wall", building_id=bid)
     kit.node("lmk_sulb_walkway", low, "building_wall", building_id=bid)
@@ -431,8 +430,8 @@ def build(kit):
     lid, plan = "2018 lidar, heights above the ground", "floor plan, exterior only"
     aerial, photos = "2023 aerial at 15 cm", "public walking-tour video of 2024, in words"
     kit.note("roof 13.3 m, parapet 14.0; east block 11.6 with a sunk roof at 8.7; roof plant block 41.5 x 20.5 m to 17.65 m", lid, "measured")
-    kit.note("outline, open walkway (back wall, end wall, 3.0 m clear), its eight piers, the south pier row and the low roof's "
-             "outline: kept from the truth layer; the real building has 12 walkway piers at 7.95 m", "campus_manifest.json; " + plan + "; " + aerial, "stated")
+    kit.note("outline, open walkway (back wall, end wall, 3.0 m clear), the south pier row and the low roof's "
+             "outline: kept from the truth layer; the north front's twelve piers, nine of them under the walkway, at the plan's count", "campus_manifest.json; " + plan + "; " + aerial, "stated")
     kit.note("the walkway's back wall, its projecting block, the end wall and their doors: the main entrance a bank of six "
              "leaves (x 8.1 to 13.8; drawn as three double doors, the plan hinges the outer four singly), the west double door at "
              "x -43.1, a single door in the end wall", plan, "measured")

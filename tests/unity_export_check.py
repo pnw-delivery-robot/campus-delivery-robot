@@ -430,6 +430,31 @@ def sdf_buildings(world: Path) -> list:
 OUTLINE_TOL = 0.05     # m: a ground collision face may reach this far inside a building's outline (the cut's rounding)
 
 
+def open_ground(rep, G, man, x0, y1, res, H, W):
+    """The openings in the ground against the buildings (`sunken`: window wells, stairs down to a door) have no ground
+    collision at all, so that nothing hides what the landmark layer builds down there. Returns the level grid's cells they touch."""
+    import shapely
+    from PIL import Image, ImageDraw
+    pits = [shapely.Polygon([(p["e"], p["n"]) for p in o["outline"]]) for b in man["buildings"] for o in b.get("sunken") or []]
+    left = {}
+    deep = shapely.union_all(pits).buffer(-OUTLINE_TOL)
+    shapely.prepare(deep)
+    names = [n for n in G.nodes if n in ("collision_raised_ground", "collision_road_plane", "collision_turf") or n.startswith("collision_ground_")]
+    for name in names:
+        polys = np.asarray(shapely.polygons(G.tris(name)[:, :, :2]))
+        left[name] = round(float(sum(shapely.intersection(deep, q).area for q in polys[shapely.intersects(deep, polys)])), 3)
+    rep.add("no ground collision over an opening in the ground (`sunken`)", not any(left.values()),
+            {k: v for k, v in left.items() if v}, "0 m2", "campus.glb's ground nodes against the manifest's sunken outlines", {"openings": len(pits)})
+    cells = Image.new("1", (W, H))
+    for q in pits:
+        corners = shapely.get_coordinates(q)
+        ImageDraw.Draw(cells).polygon([((x - x0) / res, (y1 - y) / res) for x, y in corners], fill=1, outline=1)
+    grown = np.array(cells)
+    grown[1:] |= grown[:-1].copy()
+    grown[:, 1:] |= grown[:, :-1].copy()
+    return grown
+
+
 def ground_under_buildings(rep, G, man, gen_col) -> dict:
     """No ground collision inside a building's enclosed outline (its footprint less its courtyards and open ground
     floor) in the shared ground nodes: there the ground is the building's own node (ground_node), which the interiors
@@ -964,6 +989,7 @@ def check(dirp: Path, work: Path) -> dict:
     rng = np.random.default_rng(0)
     core = np.ones((H, W), bool)
     core[[0, -1], :] = core[:, [0, -1]] = False
+    core &= ~open_ground(rep, G, man, x0, y1, res, H, W)
     hi_cells = np.argwhere(core & (raised >= 0.999) & (zmm == round(curb * 1000)))
     lo_cells = np.argwhere(core & (raised <= 0.001) & (zmm == 0))
     pick = lambda cells, n: cells[rng.choice(len(cells), size=min(n, len(cells)), replace=False)]      # noqa: E731

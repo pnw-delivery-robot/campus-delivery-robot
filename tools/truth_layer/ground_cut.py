@@ -28,6 +28,12 @@ def enclosed_regions(buildings: list) -> dict:
     return out
 
 
+def sunken_areas(buildings: list):
+    """The openings in the ground against the buildings (`sunken` of the truth manifest), one geometry."""
+    import shapely
+    return shapely.union_all([shapely.Polygon([(p["e"], p["n"]) for p in o["outline"]]) for b in buildings for o in b.get("sunken") or []])
+
+
 def _tris_of(geom):
     """Triangles (k, 3, 2) of a polygonal geometry, counter-clockwise."""
     import shapely

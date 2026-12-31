@@ -372,9 +372,10 @@ def clutter(rng, paths, nodes, n, buildings=(), ground=None, trees=()):
 
 def correct_paths(corrections, paths, nodes):
     """Put walkway lines where the walkways are (pnw_hammond_extra.yaml `path_corrections`). OpenStreetMap's
-    lines are drawn by hand and lie up to a few metres off. Two kinds, both leave the graph's edges as they are:
+    lines are drawn by hand and lie up to a few metres off. The first two kinds leave the graph's edges as they are:
       move: [x, y], to: [x, y]                  the node within 1 m of `move` goes to `to`;
-      between: [[x, y], [x, y]], via: [[x, y]]  extra corners on the segment that joins those two nodes."""
+      between: [[x, y], [x, y]], via: [[x, y]]  extra corners on the segment that joins those two nodes;
+      drop_end: [x, y]                          the line that ends at that node loses its last stretch (nothing to drive on)."""
     used = {n for p in paths for n in p["n"]}
 
     def node_at(q):
@@ -383,6 +384,13 @@ def correct_paths(corrections, paths, nodes):
             raise SystemExit(f"path_corrections: no walkway node within 1 m of {q}")
         return best
     for pc in corrections:
+        if "drop_end" in pc:
+            n = node_at(pc["drop_end"])
+            line = next((p["n"] for p in paths if n in (p["n"][0], p["n"][-1]) and len(p["n"]) > 2), None)
+            if line is None:
+                raise SystemExit(f"path_corrections: no walkway line ends at {pc['drop_end']}")
+            line.remove(n)
+            continue
         if "move" in pc:
             nodes[node_at(pc["move"])] = [float(pc["to"][0]), float(pc["to"][1])]
             continue
