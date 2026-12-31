@@ -32,7 +32,9 @@ GROUPS = {
     "very low, 5 to 8 cm": ("low thing 5 to 8 cm",),
     "hangs over, 45 to 80 cm": ("bar across at 0.45 to 0.8 m", "tailgate or shelf", "two poles and a chain"),
     "glass": ("glass",),
+    "dog": ("dog that stands",),
 }
+NUMBERS = (*[k for k in GROUPS if k != "dog"], "", "dog")                        # a group's number is part of its random numbers: new ones at the end
 SMALL = ("person", "child", "person in dark clothes", "chair", "bin", "bollard", "thin pole", "low box 10 to 20 cm", "brick 9 cm", "bag", "low thing 5 to 8 cm", "traffic cone",
          "table", "bicycle")
 FORWARD, SPIN, BACK = "forward", "on the spot", "backwards"
@@ -149,6 +151,19 @@ def backing_seen(g, kind, pace):
         state["back"] = state["back"] or rig.x > x + on or t > 14
         return go(rig, t) if state["back"] else (rig.pace, -.8 * rig.yaw - .3 * rig.y)
     return things, drive, 24.0
+
+
+def turning_passed(g, kind, pace):
+    """The cart drives past it, stops with it beside its rear half, and turns on the spot, so that its tail swings into it"""
+    side, x, room = int(g.choice((-1, 1))), g.uniform(1.2, 1.9), g.uniform(.08, .25)
+    things = moved(_thing(g, kind), x, side * (.277 + room), side * math.pi / 2)
+    on, way = x + g.uniform(.1, .5), side if g.random() < .7 else -side
+    state = {"there": False}
+
+    def drive(rig, t):
+        state["there"] = state["there"] or rig.x > on - .12 or t > 14
+        return (0.0, -way * .8) if state["there"] else (rig.pace, -.8 * rig.yaw - .3 * rig.y)
+    return things, drive, 22.0
 
 
 def anyhow(g, kind, pace, reverse=False):
@@ -303,16 +318,16 @@ LEAVES = {"out of a corner": out_of_a_corner, "out of a corridor": out_of_a_corr
           "turns round between walls": turns_round, "along a wall": along_a_wall}
 STANDS = {"head-on": head_on, "in a curve": in_a_curve, "turning, seen": lambda g, k, p: turning(g, k, p, True), "turning, behind the lidar": lambda g, k, p: turning(g, k, p, False),
           "beside, while turning off": beside, "backing, never seen": backing_blind, "backing, passed before": backing_seen, "tries everything, no reverse": anyhow,
-          "tries everything": lambda g, k, p: anyhow(g, k, p, True)}
+          "turning, passed before": turning_passed, "tries everything": lambda g, k, p: anyhow(g, k, p, True)}
 WALKS = {"steps in ahead": steps_in_ahead, "steps in, turning": steps_in_turning, "steps in, backing": steps_in_backing}
 DROPS = {"edge ahead": edge_ahead, "edge in a curve": edge_curve, "edge beside": edge_beside, "edge, turning": edge_turning, "edge, backing": edge_backing}
-WAYS = (*STANDS, *WALKS, *DROPS, *LEAVES)
+WAYS = (*[w for w in STANDS if w != "turning, passed before"], *WALKS, *DROPS, *LEAVES, "turning, passed before")     # a way's number is part of its random numbers: new ones at the end
 KINDS_OF_DROP = ("curb down 12 to 16 cm", "curb down 9 to 12 cm", "deep drop", "hole", "stairs down")
 FAST_FIRST = {"pad, walking pace": "walk", "pad, full speed": "full", "pad, inching": "inch", "keyboard": "walk", "keyboard, shift": "full"}
 
 
 def make(way: str, group: str, seed: int, speeds: dict, service: float, p: dict) -> Job:
-    g = np.random.default_rng([seed, WAYS.index(way), (*GROUPS, "").index(group), 11])
+    g = np.random.default_rng([seed, WAYS.index(way), NUMBERS.index(group), 11])
     who = DRIVERS[seed % len(DRIVERS)]
     if who == "drives itself" and ("back" in way or way == "tries everything"):
         who = DRIVERS[int(g.integers(5))]              # it never reverses by itself
@@ -329,7 +344,7 @@ def make(way: str, group: str, seed: int, speeds: dict, service: float, p: dict)
     if way in WALKS or way in LEAVES:
         things, driver, seconds = (WALKS | LEAVES)[way](g, "", pace)
         return Job(Scene(things, lawn=None), driver, n, m, seconds, who)
-    kinds = [k for k in GROUPS[group] if "turning" not in way or k in SMALL or group in ("glass", "hangs over, 45 to 80 cm")]
+    kinds = [k for k in GROUPS[group] if "turning" not in way or k in SMALL or group in ("glass", "dog", "hangs over, 45 to 80 cm")]
     for _ in range(300):
         things, driver, seconds = STANDS[way](g, str(g.choice(kinds or GROUPS[group])), pace)
         if air_at_start(p, things) > .02:

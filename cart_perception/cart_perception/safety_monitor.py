@@ -64,7 +64,7 @@ from nav_msgs.msg import Odometry
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan, PointCloud2
+from sensor_msgs.msg import LaserScan, PointCloud2, Range
 from std_msgs.msg import Bool, Float32, String
 
 from cart_perception import around, core, sweep3d
@@ -105,7 +105,7 @@ class SafetyMonitor(Node):
                               ("require_odom", False), ("turn_margin", 0.05), ("curb_unknown_speed", 0.5),
                               ("inch_speed", 0.3), ("inch_margin", 0.05), ("inch_buffer", 0.15), ("inch_min", 0.25),
                               ("inch_timeout", 0.3), ("creep_speed", 0.2), ("creep_turn", 0.3), ("creep_settle", 0.1),
-                              ("watch_around", True), ("back_room", 0.10)):
+                              ("watch_around", True), ("back_room", 0.10), ("blind_back", 0.30), ("near_names", [""]), ("near_poses", [0.0])):
             self.declare_parameter(name, default)
         self.seen = {}                          # input name -> when it last gave usable data
         self.clear = self.clear3d = 0.0         # not known yet is not clear
@@ -131,7 +131,7 @@ class SafetyMonitor(Node):
         g = self._get
         # curves, turning and backing: slower as something comes close, and a stop before it touches
         self.guard = around.Guard((g("body_x_min") or -0.5, g("body_x_max") or g("front_x"), g("half_width")), g("decel"), g("react"), g("turn_margin"),
-                                  g("back_room"), g("resume_after"))
+                                  g("back_room"), g("resume_after"), near=dict(zip([n for n in g("near_names") if n], zip(*[iter(g("near_poses"))] * 3))), blind_back=g("blind_back"))
         self.near_age = core.DataAge()
         self.reported = None
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -140,6 +140,7 @@ class SafetyMonitor(Node):
         self.create_subscription(Float32, "/perception/clear_3d", self._clear3d, 10)
         self.create_subscription(Float32, "/perception/clear_3d_near", self._near3d, 10)
         self.create_subscription(PointCloud2, "/perception/near_3d", self._near_things, 10)
+        self.create_subscription(Range, "/near/ranges", self._echo, 20)
         self.create_subscription(Bool, "/drive/inch", self._inch, 10)
         self.create_subscription(Bool, "/drive/creep", self._creep, 10)
         self.create_subscription(Odometry, "/odom", self._odom, 20)
@@ -220,6 +221,13 @@ class SafetyMonitor(Node):
         p = sweep3d.cloud_xyz(bytes(m.data), 12, (0, 4, 8), m.width)
         t = time.monotonic() - age
         self.guard.cloud(p[p[:, 2] > 0, :2], p[p[:, 2] < 0, :2], self._place(t), t)
+
+    def _echo(self, m):
+        """One ultrasonic sensor, named in the header. inf: no echo. Anything that is not a distance counts as silence"""
+        age = self.get_clock().now().nanoseconds * 1e-9 - m.header.stamp.sec - m.header.stamp.nanosec * 1e-9
+        if 0 <= age <= self._get("max_age") and m.range >= 0:
+            t = time.monotonic() - age
+            self.guard.echo(m.header.frame_id, m.range, self._place(t), t)
 
     def _creeping(self, silent, now):
         """Does the creep button count now? See the top of this file."""

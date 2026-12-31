@@ -34,6 +34,8 @@ def generate_launch_description():
     l3 = s.get("lidar3d")
     body = params["body"]
     top = max(body["mast"]["z_max"] + 0.025, (l3["pose"][2] + 0.05) if l3 else 0.0) + 0.05     # the cart's height plus 5 cm
+    near = s.get("near", {})                   # the ultrasonic sensors behind, once they are on the cart
+    ears = near["poses"] if near.get("fitted") else {}
     has_3d = LaunchConfiguration("lidar3d")
     return LaunchDescription([
         *messages.on_this_computer(),
@@ -64,6 +66,7 @@ def generate_launch_description():
              parameters=[sim, mount, {"half_width": float(half_width), "front_x": float(front_x),
                                       "inch_speed": float(params["drivetrain"]["inch_speed"]),
                                       "creep_speed": float(params["drivetrain"]["creep_speed"]),
+                                      "near_names": list(ears) or [""], "near_poses": [float(p[k]) for p in ears.values() for k in (0, 1, 3)] or [0.0],
                                       "open_arc": math.radians(s["lidar"]["fov_deg"]),
                                       # no fresh 3D clearance means no driving, unless the 3D LiDAR was turned off by name
                                       "require_3d": ParameterValue(PythonExpression(["'", has_3d, "'.lower() not in ('false', '0')"]), value_type=bool)}]),

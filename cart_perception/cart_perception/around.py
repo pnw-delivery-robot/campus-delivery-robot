@@ -140,6 +140,77 @@ class Surroundings:
         return turned(rows[:, :2], pose, back=True), self.DOUBT + self.DRIFT * (self.driven - rows[:, 4])
 
 
+class Echoes:
+    """The ultrasonic sensors at the back and the sides. They tell how far the nearest thing in their cone is, not where in the cone; so it is taken
+    to stand all along that arc, until a later echo from elsewhere shows a part of the arc empty.
+
+    What stands low or hangs high leaves the cone as the cart comes closer. So silence only frees a place when the cart stands where it still heard
+    the thing, or is farther from it than then; an echo from farther off, through that place, frees it always.
+
+    An echo counts when two of a sensor's last three agree: rain and other sounds are heard once. No echo is not a promise: thin poles, and cloth
+    far to the side, answer badly. So the echoes can stop the cart, and never clear what a lidar saw."""
+
+    AGREE, SLACK, STEP = 0.08, 0.05, 0.04               # m
+    FRESH = 0.6                                         # s: a sensor that said nothing for longer is taken for broken
+
+    def __init__(self, mounts: dict[str, tuple[float, float, float]], half_angle: float = math.radians(30), use: float = 0.70, forget_after: float = 1.5,
+                 forget_s: float = 30.0):
+        self.mounts, self.half_angle, self.use = mounts, half_angle, use             # use: farther than this the ground answers too
+        self.forget_after, self.forget_s = forget_after, forget_s
+        self.last = {name: [] for name in mounts}       # the newest three (range, time)
+        self.kept = np.zeros((0, 6))                    # x, y in the fixed frame, when heard, metres driven then, how far off it was, which sensor
+
+    def listening(self, t: float) -> bool:
+        """Do all sensors that look back say something? False: nobody looks behind the cart"""
+        back = [name for name, at in self.mounts.items() if abs(at[2]) > math.radians(135)]
+        return bool(back) and all(self.last[name] and t - self.last[name][-1][1] <= self.FRESH for name in back)
+
+    def hear(self, name: str, far: float, pose, t: float, driven: float) -> None:
+        """far: metres, inf for no echo. pose: of the cart in the fixed frame when it was heard"""
+        if name not in self.mounts:
+            return
+        heard = self.last[name] = [q for q in [*self.last[name][-2:], (far, t)] if t - q[1] <= self.FRESH]
+        if pose is None:
+            self.kept = self.kept[:0]                   # without /odom nobody knows where a kept place is now
+        if pose is None or len(heard) < 2:
+            return
+        near = self._agreed(name)
+        if near is None:
+            return
+        x, y, yaw = self.mounts[name]
+        ear, number = np.array([x, y]), list(self.mounts).index(name)
+        if len(self.kept):
+            p = turned(self.kept[:, :2], pose, back=True) - ear
+            r, off = np.hypot(p[:, 0], p[:, 1]), np.abs(np.angle(np.exp(1j * (np.arctan2(p[:, 1], p[:, 0]) - yaw))))
+            empty = (off < self.half_angle + 0.02) & (r > 0.10) & (r < near - self.SLACK)       # closer than 10 cm: it may be too near to be heard
+            if near == math.inf:
+                own = self.kept[:, 5] == number
+                left = (own & (driven - self.kept[:, 3] < 0.005)).any()              # heard from this very spot, and not any more: it went away
+                empty = own if left else empty & (r > self.kept[:, 4])
+            self.kept = self.kept[~empty & (t - self.kept[:, 2] < self.forget_s) & (driven - self.kept[:, 3] < self.forget_after)]
+        if near <= self.use:
+            arc = turned(self._arc(name, near), pose)
+            heard = np.concatenate([np.c_[arc, np.tile([t, driven, near, number], (len(arc), 1))], self.kept])
+            self.kept = heard[np.unique(np.round(heard[:, :2] / FINE), axis=0, return_index=True)[1]]        # of each place the newest
+
+    def _agreed(self, name: str) -> float | None:
+        """The nearest range that two of the newest three agree on"""
+        far = [q[0] for q in self.last[name]]
+        return min((min(a, b) for i, a in enumerate(far) for b in far[i + 1:] if a == b or abs(a - b) <= self.AGREE), default=None)
+
+    def _arc(self, name: str, near: float) -> np.ndarray:
+        x, y, yaw = self.mounts[name]
+        a = yaw + np.linspace(-1, 1, 2 * math.ceil(near * self.half_angle / self.STEP) + 1) * self.half_angle
+        return np.array([x, y]) + near * np.c_[np.cos(a), np.sin(a)]
+
+    def places(self, pose, t: float, only_now: bool = False) -> np.ndarray:
+        """Where something may stand, in base_link of now. only_now, and always without /odom: just what is heard at this moment"""
+        if pose is not None and not only_now:
+            return turned(self.kept[:, :2], pose, back=True)
+        near = {name: self._agreed(name) for name, q in self.last.items() if q and t - q[-1][1] <= self.FRESH}
+        return np.concatenate([np.zeros((0, 2)), *[self._arc(name, r) for name, r in near.items() if r is not None and r <= self.use]])
+
+
 def time_to_touch(p: np.ndarray, v: float, w: float, outline, margin, horizon: float, straight_is_watched: bool,
                   room_behind: float = 0.0) -> float:
     """Seconds until the outline, driven at (v, w), comes to within `margin` (one number, or one for each point) of one of the points; inf if not
@@ -193,15 +264,17 @@ class Guard:
     LEAST = 0.25                                        # less of the asked speed than this is a stop
     FRESH = 0.6                                         # s: what a lidar saw longer ago is not "now". The monitor stops by itself when one goes silent
 
-    def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15):
+    def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15,
+                 near: dict | None = None, blind_back: float = 0.30):
         self.outline, self.decel, self.react, self.margin = outline, 0.6 * decel, react, margin     # softer than a stop
         self.back_room = back_room                      # backing goes by memory and the wheels' count. Not at the sides, or it could not back out of a door
         self.resume_after, self.blind_speed = resume_after, blind_speed
         self.around, self.raw = Surroundings(), {"thing": np.zeros((0, 2)), "drop": np.zeros((0, 2))}
         self.holds = {way: core.StopHold() for way in ("left", "right", "back", "ahead")}
         self.flat, self.flat_at, self.cloud_at = np.zeros((0, 2)), -math.inf, -math.inf        # the 2D lidar's points; when each lidar looked last
+        self.echoes, self.blind_back = Echoes(near or {}), blind_back                          # m/s backwards while nothing looks there
         self.share, self.drove_at = 1.0, -math.inf      # of the asked speed; when the last command that was not zero came
-        self.why = ""                                   # what slows the cart down most, or did when it was stopped: "thing", "edge", "thing-remembered"...
+        self.why = ""                                   # what slows the cart down most, or did when it was stopped: "thing", "edge", "echo", "slowly", "thing-remembered"...
         self.by_memory = self.let_go = self.lifted = False
 
     # ---- what the sensors say
@@ -220,6 +293,10 @@ class Guard:
             return
         self.around.look("thing", p, pose, t, False)
         self.around.forget(pose, t, seen_free)
+
+    def echo(self, name: str, far: float, pose, t: float) -> None:
+        """One reading of an ultrasonic sensor"""
+        self.echoes.hear(name, far, pose, t, self.around.driven)
 
     # ---- what the cart may do
     def limit(self, v: float, w: float, t: float, pose, inch: bool = False, memory: bool = True) -> tuple[float, float, str]:
@@ -261,6 +338,9 @@ class Guard:
         flat = share(self.flat[:0] if t - self.flat_at > self.FRESH else self.flat, v > 0)
         # forward and on the spot core.turn_touches says when a point of the 2D lidar refuses a turn
         shares = {"thing": min(share(now["thing"], v > 0), flat if v < 0 else max(self.LEAST, flat)), "edge": share(now["drop"], False)}
+        shares["echo"] = share(self.echoes.places(pose, t, True), False)
+        if v < 0 and not self.echoes.listening(t):
+            shares["slowly"] = max(self.LEAST, self.blind_back / abs(v))
         if pose is not None and memory:
             if self.lifted:
                 shares["slowly"] = self.blind_speed / speed
@@ -268,7 +348,8 @@ class Guard:
                 for name, kind, watched in (("thing-remembered", "thing", v > 0), ("edge-remembered", "drop", False)):
                     places, doubt = self.around.remembered(kind, pose, t)
                     shares[name] = share(places, watched, doubt)
-                self.by_memory |= min(shares.values()) < self.LEAST <= min(shares["thing"], shares["edge"])
+                shares["echo-remembered"] = share(self.echoes.places(pose, t), False)
+                self.by_memory |= min(shares.values()) < self.LEAST <= min(shares["thing"], shares["edge"], shares["echo"])
         least = min(shares, key=lambda name: shares[name])
         if shares[least] < 1:
             self.why = least

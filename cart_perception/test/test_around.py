@@ -202,3 +202,92 @@ def test_a_lidar_that_went_silent_leaves_nothing_that_moves_along_with_the_cart(
         assert k > 6 or g.limit(-0.2, 0.0, k * 0.1, None, memory=False)[0] == 0.0
         v = g.limit(-0.2, 0.0, k * 0.1, None, memory=False)[0]
     assert v == pytest.approx(-0.2)
+
+
+# ---------------------------------------------------------------- the ultrasonic sensors behind
+EARS = {"left": (-0.465, 0.15, math.pi), "right": (-0.465, -0.15, math.pi)}
+
+
+class Listening(Backing):
+    """Backs with two ultrasonic sensors and nothing remembered. far(x): what each of them says when the cart is there"""
+
+    def __init__(self, far):
+        self.g, self.far = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS), far
+        self.t = self.x = self.v = 0.0
+        self.speeds = []
+        self.run(1.5, 0.0)                              # a stop ends when the way was free for a second, also the one at the start
+        self.speeds = []
+
+    def step(self, v, inch=False):
+        self.g.scan(NONE, (self.x, 0.0, 0.0), self.t, NOBODY)
+        for name in EARS:
+            far = self.far(self.x, name)
+            if far is not None:
+                self.g.echo(name, far, (self.x, 0.0, 0.0), self.t)
+        super().step(v, inch)
+
+
+def board(x):
+    """A wide board 1.2 m behind the axle, square to the way"""
+    return 1.2 - 0.465 + x
+
+
+def test_it_stops_before_something_that_only_the_ultrasonic_sensors_hear():
+    c = Listening(lambda x, _: board(x) if board(x) < 1.5 else math.inf)
+    c.run(10.0, -0.3)
+    assert c.v == 0.0 and 0.05 < 1.2 + c.x - 0.5035 < 0.25 and c.g.why.startswith("echo")
+    c.run(2.0, 0.3)
+    assert c.v == pytest.approx(0.3)                    # away from it, at once
+
+
+def test_a_low_thing_that_leaves_the_cone_as_the_cart_comes_closer_still_stops_it():
+    c = Listening(lambda x, _: board(x) if board(x) > 0.40 else math.inf)
+    c.run(10.0, -0.3)
+    assert c.v == 0.0 and 1.2 + c.x - 0.5035 > 0.05
+
+
+def test_who_steps_away_behind_a_standing_cart_leaves_the_way_free():
+    there = [True]
+    c = Listening(lambda x, _: board(x) if there[0] else math.inf)
+    c.run(10.0, -0.3)
+    assert c.v == 0.0
+    there[0] = False
+    c.run(3.0, -0.3)
+    assert c.v == pytest.approx(-0.3)
+
+
+def test_one_made_up_echo_stops_nothing():
+    said = iter([math.inf] * 12 + [0.1] + [math.inf] * 200)
+    c = Listening(lambda _x, _: next(said))
+    c.run(5.0, -0.3)
+    assert min(c.speeds[12:]) == pytest.approx(0.3)
+
+
+def test_a_silent_sensor_is_not_a_free_way():
+    """It counts as nobody looking: slower where that is asked for, and what a lidar remembers still stops the cart"""
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS, blind_back=0.2)
+    for k in range(20):
+        g.echo("left", math.inf, STILL, k * 0.1)
+        g.limit(-0.3, 0.0, k * 0.1, STILL)
+    assert not g.echoes.listening(1.9) and g.limit(-0.3, 0.0, 1.9, STILL)[0] == pytest.approx(-0.2)
+    g.echo("right", math.inf, STILL, 1.95)
+    assert g.echoes.listening(2.0) and g.limit(-0.3, 0.0, 2.0, STILL)[0] == pytest.approx(-0.3)
+    assert not g.echoes.listening(3.0)
+
+
+def test_echoes_never_free_what_a_lidar_saw():
+    c = Backing()
+    c.g.echoes = around.Echoes(EARS)
+    for _ in range(120):
+        for name in EARS:
+            c.g.echo(name, math.inf, (c.x, 0.0, 0.0), c.t)
+        c.step(-0.3)
+    assert c.v == 0.0
+
+
+def test_without_odometry_the_newest_echo_still_stops_the_cart():
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS)
+    for k in range(5):
+        g.echo("left", 0.15, None, k * 0.1)
+    g.holds["ahead"].stopped = False
+    assert g.limit(-0.3, 0.0, 0.5, None)[0] == 0.0 and g.limit(0.3, 0.0, 0.5, None)[0] == 0.3

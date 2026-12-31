@@ -119,7 +119,7 @@ def fake_ros(monkeypatch, world, names):
     fake("rclpy.clock", Clock=lambda clock_type: clock_type, ClockType=Msg(STEADY_TIME="steady"))
     fake("geometry_msgs.msg", Twist=Twist)
     fake("nav_msgs.msg", Odometry=Msg)
-    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=CloudMsg, PointField=type("PointField", (Msg,), {"FLOAT32": 7}), Imu=Msg, Joy=Msg)
+    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=CloudMsg, PointField=type("PointField", (Msg,), {"FLOAT32": 7}), Range=Msg, Imu=Msg, Joy=Msg)
     fake("vision_msgs.msg", Detection3D=Blank, Detection3DArray=Blank, ObjectHypothesisWithPose=Blank)
     fake("visualization_msgs.msg", Marker=Marker, MarkerArray=Blank)
     fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg, Empty=Msg)

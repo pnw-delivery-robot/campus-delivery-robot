@@ -181,6 +181,14 @@ sensors:
     range_max: 1.3             # short-distance mode, the one that keeps its range in sunlight
     noise_std: 0.005           # assumption for short range; not measured by us
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
+  near:                        # two ultrasonic sensors that look behind the cart, DFRobot SEN0591 (cart_sensors/docs/near-sensors.md). NOT BOUGHT, picked 31 Dec 2026 in simulation
+    fitted: false              # true once they are on the cart and heard somebody in a winter coat: then the safety monitor waits for them
+    port: /dev/ttyAMA4         # the Pi 5's pins 32 and 33 with dtoverlay=uart4-pi5, through a 3.3 V RS485 converter
+    poses:                     # on the rear top cross rail under the box; x, y, z, yaw. The first is number 1 on the wires
+      near_left: [-0.465, 0.150, 0.360, 3.1416]
+      near_right: [-0.465, -0.150, 0.360, 3.1416]
+    cone_deg: 60               # the maker's widest setting, for a 75 mm pipe on a sister part; narrower for cloth and thin poles, nobody says how much
+    use_to: 0.70               # m: farther than this the ground answers too
   lights:                      # LATER, not in the first build. Two LED headlights on the front top cross rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
     poses:
       - [0.000, 0.150, 0.415, 0.0, 0.09, 0.0]

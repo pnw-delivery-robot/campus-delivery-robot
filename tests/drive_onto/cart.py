@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+import sonar
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "false_stops"))
@@ -59,6 +60,12 @@ class Pushed(Rig):
     """A cart whose driver may ask for anything, not only for straight on"""
 
     def __init__(self, code: Path, p: dict, scene: Scene, noise: Noise, motion: Motion, seed: int, who: str, extra: dict | None = None):
+        near = (extra or {}).get("near")                # {"layout": ..., "day": ..., "dead": [numbers]}: ultrasonic sensors, if the code under test knows them
+        self.ears = sonar.Ears(near["layout"], near.get("day", "sheet"), seed) if near else None
+        self.deaf = set(near.get("dead", ())) if near else set()
+        extra = {k: dict(v) for k, v in (extra or {}).items() if k != "near"}
+        if near:
+            extra.setdefault("safety_monitor", {}).update(near_names=self.ears.names, near_poses=[float(q) for at in self.ears.at for q in at])
         super().__init__(code, p, scene, noise, motion, seed, extra)
         self.who, self.drawn, self.drive = who, parts(p), Drive()
         self.stuck_at = None                           # (x, y), set by a driver who wants to get away
@@ -92,6 +99,15 @@ class Pushed(Rig):
         self.w.publish("/drive/inch", msg(data=inching))
         if cmd is not None:
             self.w.publish("/cmd_vel_in", self.ts.Twist(*cmd))
+
+    def _sense(self, tick: int, v: float, w: float) -> None:
+        super()._sense(tick, v, w)
+        if self.ears and (k := tick % len(self.ears.at)) not in self.deaf:       # one every 50 ms
+            far = self.ears.ping(k, (self.x, self.y, self.yaw), self.world.scene.things, self.world.t)
+            self._send("/near/ranges", self.t, range=far)
+            for _, _, topic, m in self.mail:
+                if topic == "/near/ranges" and not hasattr(m.header, "frame_id"):
+                    m.header.frame_id = self.ears.names[k]
 
     # ---- the body
     def _drive(self) -> tuple[float, float]:
