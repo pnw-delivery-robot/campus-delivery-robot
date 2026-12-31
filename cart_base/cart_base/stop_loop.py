@@ -17,7 +17,7 @@ from pathlib import Path
 from cart_base.brake_watch import WITHOUT_DRIVERS, CoilWatch
 from cart_base.heartbeat import Heartbeat, Seen
 
-PULSE, OFF, BEFORE, AFTER = 17, 27, 23, 24             # GPIO numbers: the Pi's pins 11, 13, 16, 18
+PULSE, OFF, BEFORE, AFTER, TEST = 17, 27, 23, 24, 22   # GPIO numbers: the Pi's pins 11, 13, 16, 18 and 15
 MISSED = 2                                             # readings in a row that may be missing before "not known" counts
 FRESH = 0.07                                           # s after a tick within which again() may pulse
 COILS_RISE = 0.5                                       # s after the green button before a brake coil is judged. A guess
@@ -37,12 +37,17 @@ class Board:
         try:
             self.out = _lines(fd, (PULSE, OFF), OUTPUT, 0b11)            # OFF high: nothing moves until the circuit has been tested
             self.back = _lines(fd, (BEFORE, AFTER), INPUT | NO_BIAS, 0)
+            self.k10 = _lines(fd, (TEST,), OUTPUT, 0)
         finally:
             os.close(fd)
         self.path, self.bus = bus, None
 
     def write(self, pulse: int, off: int) -> None:
         fcntl.ioctl(self.out, SET_VALUES, struct.pack("=QQ", pulse | off << 1, 0b11))
+
+    def clamp(self, on: bool) -> None:
+        """Relay K10: takes the current from both brake coils while the motors keep their power. It can only clamp"""
+        fcntl.ioctl(self.k10, SET_VALUES, struct.pack("=QQ", int(on), 1))
 
     def read(self) -> tuple[bool, bool]:
         """12 V just before K8, and just after it"""
@@ -69,7 +74,8 @@ class Board:
     def close(self) -> None:
         with suppress(OSError):
             self.write(1, 1)
-        for fd in (self.out, self.back, self.bus):
+            self.clamp(False)
+        for fd in (self.out, self.back, self.k10, self.bus):
             if fd is not None:
                 os.close(fd)
 
@@ -111,8 +117,9 @@ class StopLoop:
     def __init__(self, board, heartbeat: Heartbeat | None = None):
         self.board, self.heartbeat = board, heartbeat or Heartbeat()
         self.coils, self.alarm = CoilWatch(WITHOUT_DRIVERS), ""
-        self.stopped, self.volts, self.amps = Last(), Last(), (Last(), Last())
+        self.stopped, self.volts, self.amps, self.coils_now = Last(), Last(), (Last(), Last()), (None, None)
         self.running_since, self.at, self.why, self.changed = None, None, "", -math.inf
+        self.test, self.clamped, self.switched_at = False, False, -math.inf            # test: the brake test wants both brakes clamped
 
     @property
     def running(self) -> bool:
@@ -120,14 +127,21 @@ class StopLoop:
 
     def tick(self, t: float, s, allowed: bool = True) -> None:
         """s: the State of the driver's tick just before. allowed: False keeps the circuit open"""
-        amps = tuple(last(a) for last, a in zip(self.amps, self.board.coils()))
+        self.coils_now = amps = tuple(last(a) for last, a in zip(self.amps, self.board.coils()))
         seen = Seen(*self.board.read(), self.volts(s.volts), self.stopped(s.stopped), amps)
         self.alarm = self.alarm or self._brakes(t, amps)
         ok = allowed and s.beat_ok and not self.alarm
         self.why = "" if ok else self.alarm or (s.fault or "no good answer from the motor board" if allowed else "drive is false")
         self.board.write(self.heartbeat.update(t, ok, seen), self.heartbeat.off)
         self.running_since = None if not self.running else t if self.running_since is None else self.running_since
+        self._relay(t)
         self.at = self.changed = t
+
+    def _relay(self, t: float) -> None:
+        """K10, only while the circuit is closed: with it open the brakes are clamped anyway"""
+        if (wanted := self.test and self.running) != self.clamped:
+            self.board.clamp(wanted)
+            self.clamped, self.switched_at = wanted, t
 
     def again(self, t: float, every: float = 0.0) -> None:
         """One more change of the pin between two ticks: K8 then forgives 50 ms of delay and not 25. Only while the last tick is fresh and was good.
@@ -137,12 +151,12 @@ class StopLoop:
             self.changed = t
 
     def cut(self) -> None:
-        self.at = None
+        self.at, self.test = None, False
         self.board.write(1, 1)
 
     def _brakes(self, t: float, amps) -> str:
         """While the cart may drive both coils carry current, or a brake drags and the other wheel pulls the cart round"""
-        if self.running_since is None or t - self.running_since < COILS_RISE:
+        if self.running_since is None or self.clamped or t - max(self.running_since, self.switched_at) < COILS_RISE:     # clamped: brake_test.py looks
             self.coils.bad = [None, None]
             return ""
         return self.coils.update(t, (True, True), amps)

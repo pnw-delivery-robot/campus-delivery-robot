@@ -1,7 +1,7 @@
 # cart_base: motor driver, /odom, wheel watch, stop loop. NEVER ON HARDWARE
 
 **Never on hardware.** The program `wheels` uses the motor driver, the wheel watch, the relay's pulses and the brake coils' currents: it sends `/odom` and, only if asked, drives.
-**NOT CONNECTED: the roll watch and the brake test before a trip.** A brake that has current and still does not hold is not seen. Wheels in the air or a person at the red button.
+**NOT CONNECTED: the roll watch.** A brake that stops holding on the way is not seen before the next test. Wheels in the air or a person at the red button.
 Nothing here ever talked to a real RoboClaw, brake or relay. Electrical and Computer Science decide whether it is used.
 
 | File | Does |
@@ -10,7 +10,8 @@ Nothing here ever talked to a real RoboClaw, brake or relay. Electrical and Comp
 | `cart_base/wheel_watch.py` | `WheelWatch`, one per wheel: runaway, reversed or dead encoder, shorted transistor. The driver runs it; its alarm ends the pulses |
 | `cart_base/heartbeat.py` | the pulses that hold relay K8 in, and the test of the stop circuit before every start. Its messages name every part one reading can mean, K9 and K11 too (not K12 and the second resistors, which the drawing got on 30 Dec 2026) |
 | `cart_base/stop_loop.py` | the four pins and two current sensors of the stop circuit, and when the pulses may go on: next chapter but one |
-| `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub. `StartTest`: do the brakes hold; needs the relay K10, now in the drawing, see below |
+| `cart_base/brake_test.py` | `BrakeTest`: do both brakes hold, each by itself, before the cart drives by itself: [below](#a-brake-that-does-not-hold) |
+| `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. Not connected: `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub |
 | `cart_base/odometry.py` | puts wheel counts and the tilt sensor's yaw together, and says nothing when in doubt |
 | `cart_base/by_hand.py` | without `remote_stop:=true` the wheels obey only while a person has the cart: chapter "Without the remote stop" |
 | `cart_base/wheels.py`, `wheels_node.py` | the one program that holds the board's port: opens it, runs the driver at 20 Hz, start, reset; the second file is its ROS side |
@@ -98,6 +99,7 @@ autopilot is locked out (`/drive/auto_locked`). Somebody presses Start or `R`: t
 - `ros2 param set` can't change it: stop the program and start it again. With `remote_stop:=true` the state says IT MAY DRIVE ITSELF.
 - **Not seen:** a program that sends to `/cmd_vel_in` past the mux or straight to `/cmd_vel`, and `remote_stop:=true` with the bridge still in. A wire that tells the Pi of the bridge is planned; it goes into `may_drive_itself`.
 - Tried with pretend parts only: `test/test_by_hand.py`, and `python tests/by_hand_only_check.py`, the real programs together: 12 presses of Start, 0 m; `hand_drive` killed while a person drives, standing after 0.4 s.
+  It drives itself with `remote_stop:=true` once the brakes are tested: `tests/brake_test_check.py`.
 
 ## Broken wires: the brakes have to close, and no wheel may run away
 
@@ -178,29 +180,65 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 - **While driving nobody sees it.** One dead brake: on the flat the resistors still stop the cart; on 1:12 one brake alone does not hold the loaded cart. On paper it is just equal to the pull (1.0 times), and in `sim_runaway.py` the cart keeps creeping at about 7 cm/s and swings round the braked wheel. With one brake dead, do not drive.
 - **After a stop:** `RollWatch` shouts when a wheel moves 10 mm (the gears' play is up to 7, so the road may be 17) from 2 to 60 s after the loop opened. A frozen encoder hides it.
-- **Before a trip:** by hand, 1.7 A gives 1.75 N·m, 1.4 after motor friction: under a healthy brake's 2.0, so nothing slips. But casters standing askew hold up to 3.4 N·m: **a standing push finds only 25 % of single dead brakes.** So `StartTest` also rolls at 0.15 m/s and clamps: a good brake costs 1.9 A more, a dead one nothing. About 3.5 A in all, 3 W a brake for half a second, up to 0.4 m of path. Found: 100 % dead, 99.8 % weak, no false alarm in 2,000 (our own simple motor model).
-- **It needs a part: relay K10, in the drawing since 25 Dec**, on the brake board (Omron G5V-2-DC12, CAD 5.87). One closed-at-rest pole in each coil's 24 V lead, after K7 and C1, pulled only by this test (`StartTest.ONE_SWITCH`, pin TEST). **Its coil hangs on point RUN, behind a diode of its own (D17).** On the battery side, or on RUN without the diode, one insulation fault between its coil and contact would feed the brakes after the button is pressed. If it pulls by mistake, the brakes clamp and `CoilWatch` stops the cart.
+- **Before it drives by itself, both are tested, standing, each by itself.** Next chapter.
+- **It needs a part: relay K10, in the drawing since 25 Dec**, on the brake board (Omron G5V-2-DC12, CAD 5.87). One closed-at-rest pole in each coil's 24 V lead, after K7 and C1, pulled only by this test (pin TEST, the Pi's pin 15). **Its coil hangs on point RUN, behind a diode of its own (D17).** On the battery side, or on RUN without the diode, one insulation fault between its coil and contact would feed the brakes after the button is pressed. If it pulls by mistake, the brakes clamp and `CoilWatch` stops the cart.
+
+## The brake test before a trip
+
+**With the remote stop in ([below](#without-the-remote-stop)), press Start: the cart tests its brakes for about 15 s, hands off, and stays locked. Press Start again: it drives.** `/wheels/state` says what it does and why not. The next presses need
+no new test for 10 minutes (a guess), unless the stop circuit was open since: the red button, a fault, the battery.
+
+A push against a clamped brake alone says nothing: casters that stand askew hold the cart too. So first the left wheel, then the right one:
+
+1. **Brakes open.** The motor pushes this wheel forward, slowly harder, while the other motor holds its own, until it has turned 12 mm. That current is what slope, load and casters need.
+2. **Both brakes clamped** by relay K10, motors on. The same push and 1.36 A more, for 1 s: by the motor's sheet 1.4 N·m that only this wheel's brake can hold. A loaded cart on 1:12 needs 1.0 of each.
+3. **Brakes open again.** The wheel must turn as easily as before. A wheel sensor that died, or something that blocks the wheel, shows here.
+
+| What comes out | Start | By hand |
+| --- | --- | --- |
+| both hold | the next press drives | yes |
+| a brake does not hold | refused, the side is named | **no**, nothing drives until a test passes. Push it with S5 held |
+| it can't tell: wheel sensor dead, casters askew, something in front, K10, a person who drove meanwhile | refused, with the reason | yes |
+| no test, too old, the stop circuit was open since, no stop circuit | refused, and the test begins | yes |
+
+- **It moves the cart up to 8 cm forward, never back,** and pushes with up to 40 N while the brakes are open. It begins only while the safety monitor says that nothing is in front, and any other
+  word ends it. The gamepad's button, the keyboard and the red button end it at once. `/drive/hold` does not.
+- **"Does not turn although its brake is open"** mostly means casters that stand askew: set them straight, by lifting that end or a metre straight ahead by hand.
+- Who drives is `hand_drive`'s word (`/drive/mode`), and a command while it is locked counts only from the keyboard (`/cmd_vel_key`). Without that word nothing drives.
+- Without the remote stop Start is refused and tests nothing. The test alone, on the bench too: `ros2 service call /wheels/test_brakes std_srvs/srv/Trigger`.
+
+**Simulation only**, `cart_base/test/braked_cart.py`, 100 pretend carts a row, slopes to 1:12, empty to loaded, motors, gears, readings and speed loops drawn anew. Every spread is a guess:
+
+| | Passed, casters nearly straight | Passed, casters any way |
+| --- | --- | --- |
+| both brakes hold | 99 | 37; the others "can't tell", none called dead |
+| one or both hold 0 to 1.0 N·m, nine kinds of it: also with a dead wheel sensor, K10 or motor, or a blocked wheel | 0 of 900 | 0 of 900 |
+| one holds 1.0 to 1.4 N·m: enough for the ramp, under a healthy one | 5 | 1 |
+
+A separate agent attacked it: seven kinds of faults, mended with tests (`test_brake_attacks.py`). The worst let a brake of 0.84 N·m pass. 160 random orders of Start, gamepad, keyboard, red
+and green button, with words up to 0.3 s late: no untested command of the autopilot got through. `tests/brake_test_check.py`: the real programs `wheels` and `hand_drive` in real time, 7 of 7.
+
+**What it can't show before the real brakes exist**
+- How strong the SWB-03 is, cold, warm, wet or worn, and whether it holds the push: nobody has loaded one. A good brake under 1.8 N·m may be called dead.
+- What the board does with one motor on duty and the other on speed (commands 32, 33, 38, 39), and whether its speed loop jumps when the brakes open again.
+- How much the real casters resist, and how far off the current reading is. Then set `load`.
+
+**Not seen:** a brake that holds forwards and not backwards. Somebody who holds the cart back with some 20 N only while the brakes are clamped. A brake that fails on the way: the next test finds it.
+After a restart of the program a brake that was found is forgotten: Start still asks for a test, driving by hand does not.
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (311, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (371, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
-`PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only:
-
-| Fault, with one switch per brake | Found |
-| --- | --- |
-| open coil; brake that does not hold, at the start test | 100 % |
-| weak brake, at the start test | 99.4 % |
-| rubbing brake, at the start test | 81.5 % |
-| light rub (0.8 to 1.2 N·m) beginning while driving | 65 % within a minute |
-| healthy trips stopped for nothing by `DragWatch` | 12 of 400 |
+`PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only: `DragWatch` sees 67 % of light rubs (0.8 to 1.2 N·m) within a minute, and stops
+0 of 400 healthy trips for nothing, if the usual difference between the motors is known exactly. Nothing measures that yet.
 
 ## Checked against the maker
 
 | | |
 | --- | --- |
-| Matches basicmicro's own libraries (code read) | command numbers (34 duty and 48 PWM too), byte order, checksum, 32-bit status |
+| Matches basicmicro's own libraries (code read) | command numbers (34 duty and 48 PWM too; 32, 33, 38 and 39, one motor alone, from the Python library only), byte order, checksum, 32-bit status |
 | Matches the maker's manual, revision 5.7, "firmware 4.1.34 and newer", one text for Solo to 2x60A, **2x15A included** (page by page through a summariser, 2026-12-30: [page 73](https://www.manualslib.com/manual/2874135/Basicmicro-Roboclaw-Series.html?page=73), also 58, 59, 67, 69, 74, 79, 88, 94) | 14/15 timeout in 0.1 s; 24 in 0.1 V; 40 two signed speeds and one acceleration; 48 PWM, 32767 full; 49 and 133 to 136 in 10 mA, limits as 4 + 4 bytes; 78 two counters of 4 bytes; every status bit, 0x40 and 0x80 are the driver faults, E-stop 0x1; address 0x80 works on any USB port; checksum; an answer comes within 10 ms |
 | **They disagree** | bits 0x1000 and 0x2000: "Current Error" in the manual (page 44, over current: motors freewheel, damage detected), "Current Limited" in the library. The driver only notes them as "current limit working", and drives on. The library's comments say mA for currents, the manual 10 mA: a wrong guess gives 0.6 A instead of 6, the safe side. Command 94 has no key in the manual, but one in the library; a firmware from before 4.1.34 may answer the status in 2 bytes |
 | **Not readable for us** | the maker's data sheet of the 2x15A itself (Pololu: 15 A steady, 30 A peak per motor, up to 34 V); what firmware the board comes with; page 67 on what the motors do when the timeout strikes is garbled ("will stop automatically") |
@@ -220,5 +258,6 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 11. Heartbeat and coils: tests 7b to 7e in `wiring.md`, section 9. Time K8 with the pin left low and left high (0.42 and 0.20 s on paper).
 12. Swap one encoder's A and B, then unplug it: duty zero at once, loop open within 0.7 s of the fault. Current limit 2 A for this.
 13. Shorted transistor: do **not** make one. Let a bench supply turn one motor (its leads off the RoboClaw) while the driver asks for zero: the pulses must stop. The current reading is then 0, like a stuck sensor.
-14. Brakes: click time after the loop opens; `RollWatch` on a ramp with one brake held open, somebody holding the cart; the start test with K10.
+14. Brakes: click time after the loop opens; `RollWatch` on a ramp with one brake held open, somebody holding the cart.
+    The brake test: in the air, then on the floor, then on a ramp; each time also with one brake's lever or coil held open by a bench supply, left and right: it has to name that one.
 15. On the floor, roped, nobody within 1.5 m: test 12 again from 0.55 m/s. Measure the path and compare with the table above.
