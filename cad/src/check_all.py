@@ -48,8 +48,8 @@ from truth_layer.geometry import seg_dist  # noqa: E402 - found through the path
 OUT = Path(__file__).resolve().parents[1] / "checks_all.json"
 WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen
 # cut-outs each plate is meant to have (inner closed lines). The floor's and the tray's are counted while they are built (hybrid_frame.EXPECT)
-CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 1,
-           "cut_gps_plate": 5, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8,
+CUTOUTS = {"cut_antitip_arm": 10, "cut_antitip_web": 8, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 2,
+           "cut_gps_plate": 6, "cut_l2_cheek": 6, "cut_l2_plate": 9, "cut_motor_plate": 12, "cut_outer_plate": 8,
            "cut_rear_light_plate": 3}
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
