@@ -106,7 +106,7 @@ def drive_plate():
     cross = hf.numbers()["ux"][1]
     n0, n1, back = cross - 43, cross + 10.5, hf.MID_RAIL_X + 42        # the notch clears a bracket with 30 mm legs behind the cross rail; its FRONT edge is the stop: push the plate back until it touches the rail (14 until 30 Dec: 4 mm of play)
     assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
-    outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 102)]      # the rear lobe carries the second brake resistor
+    outline = [(-40, r - 28), (40, r - 28), (40, 108), (55, 120), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 104), (-40, 98)]      # the rear lobe carries the second brake resistor. 40 wide below since 31 Dec 2026 (55 before): 20 g a plate
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet(list(s.edges().filter_by(bd.Axis.Y)), 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), hf.END_HOLE) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
@@ -189,7 +189,8 @@ def brake_cover():
     y0 = n["brake_in"] + (n["spacer"] - long) / 2
     s = tube((0, y0, n["r"]), Y, long, d_out, d_in)
     s -= hf.ext(-6, 6, y0 - 1, y0 + 9, n["r"] - d_out, n["r"])
-    return s - hf.ext(KEY_SLOT[0] - 1, KEY_SLOT[1] + 1, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
+    wide = KEY_SLOT[1] + 1                                    # as wide to the front as to the rear: one file is printed twice, and the right side needs the slot mirrored (until 31 Dec 2026 its key hit plastic)
+    return s - hf.ext(-wide, wide, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
 
 
 def block(y0):
@@ -228,7 +229,7 @@ def resistors(n, hand):
             s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
         out[f"brake_resistor_{k}"] = (s, style.COPPER, ())
     for i, (a, b) in enumerate(holes[i] for pair in ears for i in pair):
-        q = hf.rod((a, y0 - foot, b), Y, 16, 3)
+        q = hf.rod((a, y0 - foot, b), Y, 20, 3)                 # one length with the boards since 31 Dec 2026; 16 was enough
         out[f"screw_res_{i}"] = (q + hf.rod((a, y0 - foot, b), inward, 1.8, 5.7), dark, (f"nut_res_{i}",))
         out[f"nut_res_{i}"] = (hf.rod((a, n["plate_out"], b), Y, 4, 6) - hf.rod((a, n["plate_out"] - 1, b), Y, 6, 2.9), dark, (f"screw_res_{i}",))
     return out

@@ -23,6 +23,8 @@ import sheets
 SHEETS = {"1/8 in 6061-T6": "waterjet_1_8_sheet", "1/4 in 6061-T6": "waterjet_1_4_sheet"}
 GAP = 3.0             # mm between two plates: about four widths of the jet (0.76 mm, OMAX's standard nozzle). Chosen
 MARGIN = 15.0         # mm to the sheet's edge, for clamps. UC Berkeley's shop asks for 19; the 1/4 in sheet has room for 15
+ZERO = ((7.5, 7.5), (297.3, 7.5), (7.5, 540.0))      # three small holes in the waste margin, cut first: the same marks bring the second visit back to the first one's zero. The sheet's own corner is worn off by then, or in a clamp
+ZERO_HOLE = 3.0
 SMALLEST = 1.5        # mm, the smallest hole the same shop cuts
 UNDER = 0.5           # mm smaller than the finished hole at least, where a tap or a drill finishes it: the same shop
 THREAD, BLOCK = 2.5, 3.8
@@ -111,13 +113,17 @@ def plan():
     return out
 
 
-def write(doc_path, pieces):
-    """One DXF: closed outlines and circles in millimetres, layer CUT (CUT_FIRST for the first day), nothing else. pieces: [(name, x, y, turned)]."""
+def write(doc_path, pieces, marks=()):
+    """One DXF: closed outlines and circles in millimetres, layer CUT (CUT_FIRST for the first day, ZERO for the three marks of a whole sheet), nothing else. pieces: [(name, x, y, turned)]."""
     import ezdxf
     doc = ezdxf.new("R2000", units=4)
     doc.layers.add("CUT", color=7)
     doc.layers.add("CUT_FIRST", color=1)
     space = doc.modelspace()
+    if marks:
+        doc.layers.add("ZERO", color=3)
+    for at in marks:
+        space.add_circle(at, ZERO_HOLE / 2, dxfattribs={"layer": "ZERO"})
     for name, x, y, turned in pieces:
         layer = {"layer": "CUT_FIRST" if name.startswith("first_") else "CUT"}
         size, paths, holes = plate(base(name))
@@ -134,9 +140,10 @@ def picture(material, laid):
     """The same sheet as a picture, with names: to tell the plates apart, not to cut from."""
     (W, H), _, text = sheets.BUY[material]
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H + 12:.1f}mm" viewBox="0 -12 {W:.1f} {H + 12:.1f}" font-family="Arial, sans-serif">',
-         f'<rect x="0" y="-12" width="{W:.1f}" height="{H + 12:.1f}" fill="#fff"/><text x="2" y="-4" font-size="5">{text}. Waterjet: which plate is which. Red: cut on the first day. Blue: hole cut small, finished by hand</text>',
+         f'<rect x="0" y="-12" width="{W:.1f}" height="{H + 12:.1f}" fill="#fff"/><text x="2" y="-4" font-size="5">{text}. Waterjet: which plate is which. Red: cut on the first day. Blue: hole cut small, finished by hand. Green: the zero marks</text>',
          f'<rect x="0" y="0" width="{W:.1f}" height="{H:.1f}" fill="#f4f6f8" stroke="#888" stroke-width="0.5"/>',
          f'<rect x="{MARGIN}" y="{MARGIN}" width="{W - 2 * MARGIN:.1f}" height="{H - 2 * MARGIN:.1f}" fill="none" stroke="#bbb" stroke-width="0.3" stroke-dasharray="3 2"/>']
+    o += [f'<circle cx="{x:.2f}" cy="{H - y:.2f}" r="{ZERO_HOLE / 2}" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="{x + 3:.1f}" y="{H - y + 1.4:.1f}" font-size="4" fill="#1e8449">zero {i + 1}</text>' for i, (x, y) in enumerate(ZERO)]
     for name, x, y, w, _, turned in laid:
         size, paths, holes = plate(base(name))
         def put(p, q, x=x, y=y, turned=turned, size=size):
@@ -170,11 +177,30 @@ def table():
     return "\n".join(rows)
 
 
+def sizes():
+    """What the machine's screen must show, for make/WATERJET.md: the box round everything on the layers of each visit."""
+    rows = ["| File | Visit | Layers | Pieces | Size of its cuts on the screen |", "| --- | --- | --- | --- | --- |"]
+    for material, laid in plan().items():
+        for visit, layers in ((1, "ZERO, then CUT_FIRST"), (2, "CUT")):
+            on = [(x, y, x + w, y + h) for n, x, y, w, h, _ in laid if n.startswith("first_") == (visit == 1)]
+            box = on + [(x - ZERO_HOLE / 2, y - ZERO_HOLE / 2, x + ZERO_HOLE / 2, y + ZERO_HOLE / 2) for x, y in ZERO if visit == 1]
+            w, h = (max(b[i + 2] for b in box) - min(b[i] for b in box) for i in (0, 1))
+            rows.append(f"| [`{SHEETS[material]}.dxf`]({SHEETS[material]}.dxf) | {visit} | {layers} | {len(on)} | {w:.1f} x {h:.1f} mm |")
+    return "\n".join(rows)
+
+
+def zero_marks_in_a_plate(W, H, laid):
+    """The zero marks that are not in the waste."""
+    return [(x, y) for x, y in ZERO
+            if min(x, y, W - x, H - y) < 2 * ZERO_HOLE or any(a - ZERO_HOLE < x < a + w + ZERO_HOLE and b - ZERO_HOLE < y < b + h + ZERO_HOLE for _, a, b, w, h, _ in laid)]
+
+
 def faults():
     """What would spoil a sheet: a plate missing, two too close, a plate in the clamps' margin, a hole too small to cut or left with too little to finish."""
     bad = []
     for material, laid in plan().items():
         W, H = sheets.BUY[material][0]
+        bad += [f"{material}: the zero mark at {x}, {y} is not in the waste" for x, y in zero_marks_in_a_plate(W, H, laid)]
         have = Counter(base(n) for n, *_ in laid if "extra_" not in n)
         want = {n: c for n, (m, c) in mf.CUTS.items() if m == material}
         if have != want:
@@ -192,7 +218,7 @@ def faults():
 def write_all(folder):
     folder.mkdir(parents=True, exist_ok=True)
     for material, laid in plan().items():
-        write(folder / f"{SHEETS[material]}.dxf", [(n, x, y, t) for n, x, y, _, _, t in laid])
+        write(folder / f"{SHEETS[material]}.dxf", [(n, x, y, t) for n, x, y, _, _, t in laid], ZERO)
         (folder / f"{SHEETS[material]}.svg").write_text(picture(material, laid))
     single = folder / "waterjet_single_plates"
     single.mkdir(exist_ok=True)

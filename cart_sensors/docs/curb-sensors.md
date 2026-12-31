@@ -86,6 +86,8 @@ starts anew and the cart stands for some 3 s. After each new start the first ten
 - **An edge that the cart meets almost along it.** Each sensor looks straight ahead, 13 cm further in than the outside of the tyre. By sums, at 0.55 m/s and with the braking `cart_perception` assumes (nobody has measured it): it stands
   0.47 m before a 10 to 15 cm edge met square on, 0.25 m at 60 degrees off square, 0.12 m at 70. **At 75 the tyre is at the edge, beyond that it goes over.** That is for a sensor that sits as drawn: one that looks 3 degrees too far down sees the edge 9 cm later, measured floor or not, and then
   0.12 m at 70 degrees is 0.03. Turning on the spot beside an edge is not covered either.
+- **Why they aren't simply turned outward:** tried on 31 December. At 18 degrees no such edge was missed any more, but the middle of the cart then sees nothing: the simulated cart drove into 32 of 180 holes 30 to 40 cm wide
+  in the casters' track, 1 of 180 straight ahead. Both at once needs a third sensor in the middle, which is neither drawn nor bought here.
 - **Dirt in the first metre**, dirt without `/odom`, and dirt that happens to read like flat ground with a little tremble.
 - **A window of a building or a reflector far below** (over 1 m deep): from some 2.3 m on a strong echo can come back as a short distance ([ST community](https://community.st.com/imaging-sensors-49/vl53l1x-uld-short-range-behaviour-when-target-is-located-outside-of-measurement-range-39377)). Ground
   would have to throw enough light back over 4.5 and 6.5 m; ST's reach is a third of that.
@@ -100,7 +102,7 @@ starts anew and the cart stands for some 3 s. After each new start the first ten
 
 ## Wiring
 
-I2C on the Pi's pins 3 and 5, 400 kHz (`dtparam=i2c_arm_baudrate=400000`). Reset wires (XSHUT): left GPIO25, pin 22; right GPIO12, pin 32. Both chips start with the same address, so the program switches both off and wakes them one by one.
+I2C on the Pi's pins 3 and 5, 400 kHz (`dtparam=i2c_arm_baudrate=400000`). Reset wires (XSHUT): left GPIO25, pin 22; right GPIO18, pin 12 (GPIO12, pin 32, until 31 December: that pin now belongs to the rear sensors' serial port and would put 3.3 V on an input that takes 2.8). Both chips start with the same address, so the program switches both off and wakes them one by one.
 **The Pi must never drive a reset wire high:** that input is not level shifted and the board pulls it up to 2.8 V itself ([Pololu](https://www.pololu.com/product/3415)). The program only pulls it low or lets go.
 
 The tilt sensor on the same wires can hold them up; the page of `imu` recommends another wire for it. This program works with either.
@@ -115,7 +117,7 @@ The tilt sensor on the same wires can hold them up; the page of `imu` recommends
 6. Pull one plug, then both: the cart stops, the state says why. Put them back: `ok` after 2 s.
 7. Let it stand for ten minutes: how often does the state change? A living sensor should never be called stuck.
 8. Motors on, wheels in the air: does it still say `ok`?
-9. Push the cart by hand to a real curb, square on and at 45 degrees, motors off: at what distance does `drop` come?
+9. Push the cart by hand to a real curb, square on, and at 45 degrees, motors off: at what distance does `drop` come?
 10. `top` on the Pi. Here it took 8 % of one core of a cloud computer, the pretend sensors included.
 
 ## Guesses in it

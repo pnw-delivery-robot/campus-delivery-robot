@@ -137,3 +137,35 @@ Tried and held: all 30 printed pages against the model, the cut-back arm (1.69),
 **Why we stopped here:** four rounds were agreed. Each still found something, the last one mostly missing words, screws and pack sizes; nothing in it changed the frame, the drive or the stop circuit. What is left needs real parts.
 
 **After the rounds:** every price was looked up at a shop on 30 Dec. The total went from 3,287 to 3,357 USD, the spare on the brakes from 25 g to 10.
+
+## The attack rounds of 31 December
+
+Each round: new agents who had built nothing of it, told to break it, with every finding ranked: A hurts someone, B the cart is unusable or a stop does not work, C the wrong part gets bought. Fixed ones became checks where a program can check them.
+
+| Rank | Found | Changed |
+| --- | --- | --- |
+| A | A kerb met at 10 degrees or less goes under the tyre before a curb sensor sees it | **not fixed.** Both were turned 18 degrees outward and turned back the same day: the simulated cart then missed 32 of 180 holes in the casters' track (1 straight ahead). It needs a third sensor in the middle. `checks.py` curb_sensors_look lets nobody turn two alone; the test page tries it on purpose |
+| A | Test 11 pushes the cart over: sliding sideways takes 90 N, at the box's rim it tips at 72 | push at the lower side rail, a second person holds |
+| A | The page for the driver has no rule on kerbs, ramps, rain or where to stand; the button that opens the brakes has no name on it | a box "Before you drive" on [that page](../../drive-by-hand.md); names on the panel |
+| A | Nothing said when hands may go into the box | red button in, amber lamp off, main switch off |
+| B | Metal sleeves stood on two slivers beside a rail's slot | a thin washer under each; `checks.py` sleeves_seated |
+| B | The rear battery stops could slide 23 mm: their screws clamped no sheet | round holes; `checks.py` battery_held measures the play |
+| B | Test 0a held the brake but not the motor; test 8 rolled a cart with locked brakes 500 m by hand; tests 4 and 5 stood the frame on rubber | the three tests rewritten |
+| B | After the red button the driver's page did not say how to start again | four lines: red out, white lamp, green, wait |
+| B | The Pi's cover had no air: over 80 °C on a warm day by a sum | windows below and above |
+| A | Tests 7, 12, 13 and 14 let a cart roll at a kerb without a rope, put the puller where the cart falls, or people below the ramp | rope, a long cord, everyone to the side |
+| B | The brake tests counted the motors' own drag as brake: one at 1.65 of 2.0 N.m would have passed. No test opened a hot brake | drag measured first and taken off; five openings hot |
+| B | The two visits to the waterjet shared no zero | three small holes as marks in both files; `waterjet.py` looks for them |
+| C | Board screws too short for a lock nut; edge trim and rings for thinner sheet; the brakes' US stock is gone; the 2D LiDAR as listed has no USB; the tube for the sleeves is sold out; fuses without a maker; solder that has to be washed | all changed on [the list](../../parts-list.csv) |
+
+| B | The four holes of the 3D LiDAR's plate turned the unit 22.5 degrees from what the programs assume: the ground would have looked like a wall and the cart had stood still. Found by the group that attacked the decisions, after seven of our rounds had missed it | holes moved, by the maker's drawing; the step says "cable straight up" |
+| C | The GPS board's cable window opened onto the right curb sensor's block, 0.5 mm away | one window at the rear for all its wires |
+| B | The right brake cover, printed from the left one's file, would have kept the hex key from the collar | the slot is as wide on both sides |
+| A | Parts that also fit the wrong way round, with no word about it: the switch panel (its corner 11 mm from the turning tyre), the bucket with its foam block, the tilt sensor | a direction in each step, two lines in test 6 |
+| B | The program reset the right curb sensor on another pin than the wire list has: neither sensor would have read | `tof_node.py` follows the wire list |
+
+**Eleven rounds.** Rounds 3 to 7 found nothing in A to C in the drawing, but they asked the same questions again. Rounds 8 and 9 asked whether the drawing agrees with things outside it (the programs, the cables, the printed files) and found the three drawing faults above. Rounds 10 and 11 found nothing more in the drawing, only a pin in a program and missing words. So another new question may still find something. In the test pages each of rounds 4 to 7 still found something (10, 4, 3 and 4; the last ones were sums about brake forces), so read a test aloud with the team before doing it, and stop when a reading does not fit.
+
+**Tried and held:** ten bars with one wrong cut; brackets at 3 g; the drive plates' screws; the mast; the motors on 1:12; both brakes at speed; wheel screws (22 N.m by friction against 9 at most); water from the wheels; every tool to every screw in the new order; both waterjet visits; taking a motor, a brake, the battery, the tray or a curb sensor out again.
+
+**Not worth it, so nobody tries it again:** one tie rail instead of two; one battery stop; three box screws at the front; two screws on the 3D LiDAR's plate; no wedge washers; one washer size for all; no strip under the 2D LiDAR; any other place for any part.
