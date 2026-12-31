@@ -1,9 +1,9 @@
 # The current design: the cart and how it sees
 
 **This is the newest design, and it is not ready to build.** It exists as drawings, sums, program tests and simulations. Nothing has
-been bought, made, weighed or tried on hardware. State of 26 December 2026.
+been bought, made, weighed or tried on hardware. State of 30 December 2026: redrawn to cost 3,500 USD in all.
 
-![The cart as drawn on 26 December 2026](../cad/renders/cart_iso.png)
+![The cart as drawn on 30 December 2026](../cad/renders/cart_iso.png)
 
 ## The cart
 
@@ -12,14 +12,15 @@ wheels at the very front hang above the ground and only touch it when the cart t
 
 | | On paper |
 | --- | --- |
-| Size | 760 x 554 x 868 mm |
-| Weight | 22.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
+| Size | 757 x 554 x 868 mm |
+| Price | 3,357 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
+| Weight | 20.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
 | Drive wheels | goBILDA, 192 mm, rubber on a plastic core, no air |
-| Rear casters | Blickle, 150 mm, rubber |
+| Rear casters | 6 in, rubber |
 | Motors | 2 x goBILDA 5204 ([D-030](../log/DECISIONS.md)) |
 | Stopping | the motors slow it, or the red button cuts their power; then a spring brake clamps each drive wheel |
 | Speed | 0.55 m/s when it drives itself, never over 0.60 |
-| Driving time | about 2.4 hours on the flat |
+| Driving time | about 1.8 hours on the flat |
 
 **[The cart, explained](cart-explained.md) has the rest:** how it drives, stops and gets its power, why each part was chosen, how sure
 we are of each, and what is left before anyone builds it. The numbers come from [`params/cart.yaml`](../params/cart.yaml); if a page
@@ -27,11 +28,12 @@ says something else, the params are right.
 
 ### Why it is not ready to build
 
-- **The brake's length is a guess**, and the whole drive side is drawn around it. Buy one and measure it first.
+- **Nobody has measured the brake**, and the whole drive side is drawn around it. Its hub must be filed to go on our shaft.
 - **The motor shaft may bend.** The wheel sits straight on it, and goBILDA does not say how much sideways load it takes.
-- **Two safety margins are below our aim:** tipping forward with badly placed cargo, and holding the full cart on a steep ramp.
-- **It fails too often in simulation:** 15.8 % and 11.2 % of hard 12 m tests, and the goal is under 5 %. Lips over 30 mm stop it
-  ([failure rate](reports/2026-12-25-failure-rate/README.md)). The newest drawing did no worse than that cart on the trips it was tried on.
+- **The brakes hold the full cart on a steep ramp just twice over, with nothing to spare.** Tipping forward with badly placed cargo is above our aim now, because of a foam block in the front of the box.
+- **The remote stop is only on paper:** a circuit board and its place are drawn, nothing is built or tried by radio.
+- **It fails too often in simulation:** 15.8 % and 11.2 % of hard 12 m tests, and the goal is under 5 %. Slab edges over 20 mm can stop it, over 15 mm
+  from a stand, and a hard push by a person tips it ([failure rate](reports/2026-12-25-failure-rate/README.md), [the drawing of 30 December](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
 - **The weight is a sum.** About 2.6 kg of it is guessed.
 
 The full list is in [the cart, explained](cart-explained.md#not-ready-to-build-what-is-left), and the bench tests that settle it are in
@@ -44,7 +46,7 @@ The full list is in [the cart, explained](cart-explained.md#not-ready-to-build-w
 | RPLIDAR C1, a flat LiDAR | 0.30 m up at the front | legs, bins, posts and walls, over the front 230 degrees |
 | Unitree L2, a 3D LiDAR | 0.80 m up on the front post, looking down | benches, tables and other things the flat one misses |
 | 2 x VL53L1X, short-range sensors | front corners, 0.25 m up | curbs and drops |
-| OAK-D Lite camera | 0.445 m up on the same post | saying what a thing is. This part has never run |
+| no camera in the first build | its place, 0.445 m up on the same post, stays free | saying what a thing is |
 
 Every command to the motors goes through one program, the safety monitor. It can slow or stop the cart. The camera can never cancel a
 stop.

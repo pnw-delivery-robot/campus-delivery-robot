@@ -27,6 +27,12 @@ topics:
   - /perception/clear_3d          # one distance, not the cloud
   - /perception/clear_3d_near
   - /perception/front_3d          # a line of text: counts and a distance
+  # why a self-driven trip was lost. tools/drive_loop/ reads these
+  - /mission/state                # "driving to 19.7 of 325.1 m", "arrived", "needs a person: ..."
+  - /position/state               # "sure", or "unsure: " and why
+  - /position/pose                # where the cart believes it is
+  - /gps                          # where the receiver puts it, in campus metres; against the line above it shows a GPS that lies
+  - /imu                          # how it leans: pushed, tipped, astride an edge
   # the cart itself. Nothing sends these four yet; a driver has to use these names (or change them here)
   - /odom
   - /gps/fix

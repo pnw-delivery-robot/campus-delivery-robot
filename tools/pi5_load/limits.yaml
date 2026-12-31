@@ -1,0 +1,28 @@
+# The pass line of the Raspberry Pi 5 load test, version 1. Written and committed on 30 December 2026, BEFORE the first run.
+# run.py reads its limits from here and nowhere else. Never change one after a run to make that run pass: raise `version`, say why
+# in docs/ideas/2026-12-30-pi5-load.md, and run again.
+version: 1
+
+stop:                          # a miss here means: do not drive with this computer
+  # The safety monitor counts 0.3 s from "something is there" to "the wheels brake" (parameter `react`, cart_perception/safety_monitor.py).
+  # 0.05 of it is one turn of the 20 Hz motor loop (cart_base), 0.05 is kept for USB and the RoboClaw (a guess, nobody measured it).
+  reading_to_zero_s: 0.20      # from a lidar's message being complete to the safety monitor's zero, the worst of the run, both lidars
+  motor_loop_late_s: 0.08      # wiring.md section 12: on paper relay K8 holds with pulses up to 0.08 s late; later means the brakes clamp
+  silent_inputs: 0             # times the safety monitor called a sensor silent (0.3 to 0.5 s) that was not
+  missed_stops: 0              # planted obstacles the monitor never stopped for
+
+steer:                         # a miss here means: the cart stops or wanders on the way; it is not dangerous, but the trip is lost
+  place_gap_s: 0.20            # longest time without a new place on the map: Nav2's transform_tolerance in nav2_cart.yaml
+  late_control_share: 0.01     # share of the controller's 10 turns a second that Nav2 itself calls late
+
+computer:
+  memory_gb: 3.0               # everything on the board, the system too, at the worst moment, of 4: 1 GB stays free
+  memory_growth_mb_per_h: 100  # after the first quarter of the run
+  swap_mb: 0
+  cores_busy: 0.70             # mean of all four cores in the busiest minute
+  one_program_core: 0.70       # of ONE core, for the busiest single thread in its busiest minute: most of our programs use one thread each
+  celsius: 75                  # in a room of 20 to 25 C. The chip slows itself from 80; a summer day adds 10 or more
+  throttled: 0                 # vcgencmd get_throttled must say 0x0: never too hot, never too little voltage
+
+cloud:                         # not a limit: only used on a cloud computer, where the Pi's own system is not there to be measured
+  system_gb: 0.53              # Raspberry Pi OS with a desktop, idle: 525.5 MiB (cnx-software.com, Raspberry Pi 5 review, 5 Nov 2023)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Can every program of cart_perception and cart_navigation be loaded with the packages of environment.yml? Needs ROS 2 and the built workspace, no cart and no simulator.
+"""Can every program of our ROS packages be loaded with the packages of environment.yml? Needs ROS 2 and the built workspace, no cart and no simulator.
 
     source install/setup.bash && python tests/ros_programs_import_check.py
 
@@ -7,7 +7,7 @@ Loading is not running: it finds a missing package, nothing else. The unit tests
 import sys
 from importlib.metadata import distribution
 
-LEAST = {"cart_perception": "safety_monitor", "cart_navigation": "route_feed"}         # and one program each that has to be among them
+LEAST = {"cart_perception": "safety_monitor", "cart_navigation": "route_feed", "cart_base": "wheels", "cart_sensors": "imu"}       # and one program each that has to be among them
 
 
 def fault(program):

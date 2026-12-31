@@ -18,7 +18,7 @@ plus every slab lifted there. The two are the same on level ground, and not the 
 Now the sensors see the ground that the wheels feel to within 1 mm, except within one drawn cell (25 by 50 mm) of a joint or a kerb. `exam/tests/test_version3.py` tries two such places.
 Whoever worked on the slab edges found the fault; the author of version 2 checked it.
 
-**Seeds.** 8400 to 8499, never driven before. 8300 to 8359 go to the first comparison of two fixes in this version. Whoever checks a later fix takes seeds from 8500 on.
+**Seeds.** 8400 to 8499, never driven before. 8300 to 8359 went to the first comparison of two fixes in this version, 8500 to 8539 go to the second. Whoever checks something else takes seeds from 8600 on.
 
 **Do not compare a count of this version with the 68 of 100 of version 2.** The trips are others and so is the ground.
 

@@ -18,10 +18,10 @@ Why it is built this way, with sources and what is unproven: [references/sources
 
 ## 1. Rules that never bend
 
-1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 entries of `log/LOG.md`, and D-012 to D-017, D-030 and D-031 first.
+1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 files in `log/entries/` (then `log/LOG.md`), and D-012 to D-017, D-030 and D-031 first.
 2. **Measure, don't look.** A number comes from the geometry. A picture shows arrangement only. A check that did not
    run is "NOT CHECKED", never a pass.
-3. **Choose, never invent.** `docs/order-plan-v4.csv` and `params/components.yaml` say what is chosen. If a part is not,
+3. **Choose, never invent.** `docs/parts-list.csv` and `params/components.yaml` say what is chosen. If a part is not,
    pick a real product with a maker's drawing, mark it **provisional** with the reason, and carry on (D-031). Its sizes go
    in `params/`, so another product is a change of numbers. Never make up a size, and buy nothing.
 4. **One writer per file.** The lead alone edits `params/`, `cad/src/cart.py`, `frame.py`, `checks.py`,
@@ -227,22 +227,14 @@ Existing skills do the detail: `cad` (modelling), `cad-iterate` (the repo's loop
 `engineering-drawing`, `cad-to-sim`, `onshape-release`, `print3d`. None of this needs the Mac except looking at the
 cart in Unity.
 
-## 6. What to swarm first (24 Dec 2026; update every round)
+## 6. What to swarm first
 
-The cart is a concept: brackets, bearings, fasteners and the electronics box are not designed.
-
-| Package | Can it start? |
-| --- | --- |
-| **Sensor mounts:** LiDAR riser, camera bracket, two curb-sensor brackets, 3D LiDAR bracket | **Yes, first**, all the way to step 9. The sensors are chosen, the poses are in `params/cart.yaml`, the parts are separate and printable. The 2020 rail is a provisional pick |
-| Frame joints and deck plate (issue #19) | Yes, after the sensor mounts name the rail. Plate and joining hardware are provisional picks |
-| Drive wheel on its own bearings (RG-A3, issue #3) | Yes. The motor is chosen (D-030); the bearing layout and its sums are in `docs/reports/2026-12-24-motor-5204/`. Wheel, hub and bearing are provisional picks |
-| Electronics box | Yes. Converters, fuse block and contactor are provisional picks; check heat and wire size |
-| Mast, GPS plate, E-stop mount | Yes. E-stop button and antenna are provisional picks; how the cart holds on a ramp stays a **fail** until designed |
-| Caster plates | Last: the lip survey and issue #25 may change the casters themselves |
-| Bucket mount | Yes, with a provisional bucket |
+Everything on the list of 24 Dec 2026 (sensor mounts, joints, drive wheels, electronics box, mast, casters, box) is drawn since, except that the electronics
+box is not rainproof yet (lid and covers are drafts) and the camera bracket was dropped with the camera. What is open now is in
+`docs/cart-explained.md`, "Not ready to build: what is left", and in `log/BLOCKERS.md`: start there.
 
 ## 7. End of a round
 
-`log/LOG.md`, `log/STATUS.md` and `log/state.yaml` in the same pull request (`project-log` skill), section 6 above
+A log entry (`log/entries/`), `log/STATUS.md` and `log/state.yaml` in the same pull request (`project-log` skill), section 6 above
 brought up to date, open choices in `log/BLOCKERS.md` with a `needs-human` issue. Tell the person in plain words what
 exists now, what was proven, what was not, and which provisional choices matter most.
