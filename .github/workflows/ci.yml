@@ -94,6 +94,8 @@ jobs:
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
       - name: Programs for the real cart's sensors, with pretend devices
         run: cd cart_sensors && python -m pytest -q test
+      - name: A cart that has seen a thing or an edge does not drive onto it, whoever drives (simulation, 90 drives)
+        run: python tests/drive_onto/drive_onto.py --check
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki, and no step here can hide a failure
@@ -209,6 +211,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/brake_test_check.py
+      - name: The ultrasonic sensors behind, with pretend sensors, and one that says nothing is not taken for a free way
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: source install/setup.bash && python tests/near_node_check.py
       - name: The cart gets its route, waits for Start, and stays out of the stretches a person drives
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

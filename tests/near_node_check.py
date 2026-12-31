@@ -23,7 +23,7 @@ from pathlib import Path
 import rclpy
 from ament_index_python.packages import get_package_prefix
 from cart_perception import messages
-from cart_sensors import near_core
+from cart_sensors.near_core import ANGLE, DISTURBED, NOTHING, REACH, WRITE, crc
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Range
 from std_msgs.msg import String
@@ -36,7 +36,7 @@ class TwoSensors(threading.Thread):
 
     def __init__(self, path: Path):
         super().__init__(daemon=True)
-        self.path, self.mm, self.wrong_sum = path, {1: 500, 2: near_core.NOTHING}, False
+        self.path, self.mm, self.wrong_sum = path, {1: 500, 2: NOTHING}, False
         self.settings, self.fd = {}, -1
         self.plug()
 
@@ -56,15 +56,15 @@ class TwoSensors(threading.Thread):
             fd = self.fd
             with suppress(OSError):
                 q = os.read(fd, 8) if fd >= 0 else b""
-                mm = self.mm.get(q[0]) if len(q) == 8 and near_core.crc(q[:6]) == q[6:] else None
+                mm = self.mm.get(q[0]) if len(q) == 8 and crc(q[:6]) == q[6:] else None
                 if mm is not None:
-                    if q[1] == near_core.WRITE:
+                    if q[1] == WRITE:
                         self.settings[q[0], int.from_bytes(q[2:4], "big")] = q[5]
                         os.write(fd, q)
                         continue
                     time.sleep(.05)                    # the maker: 20 to 90 ms
                     a = bytes((q[0], 3, 2)) + mm.to_bytes(2, "big")
-                    a += near_core.crc(a)
+                    a += crc(a)
                     os.write(fd, a[:-1] + bytes([a[-1] ^ self.wrong_sum]))
                     continue
             time.sleep(.01)
@@ -104,7 +104,7 @@ def main() -> None:
         far = {name: {round(r, 3) for q, r, _ in got if q == name} for name in n}
         check("both speak in turn", 12 < sum(n.values()) / 5 < 21 and abs(n["near_1"] - n["near_2"]) < 3 and far == {"near_1": {.5}, "near_2": {float("inf")}},
               a_second=sum(n.values()) / 5, oldest_ms=round(1e3 * max(a for _, _, a in got)))
-        check("widest cone, 1.5 m", two.settings == {(k, r): v for k in (1, 2) for r, v in ((near_core.ANGLE, 4), (near_core.REACH, 2))})
+        check("widest cone, 1.5 m", two.settings == {(k, r): v for k in (1, 2) for r, v in ((ANGLE, 4), (REACH, 2))})
         check("the safety monitor hears them", "behind=heard" in ear.safety, safety=ear.safety[-40:])
         two.mm[1] = None
         ear.hear(1.0)
@@ -116,7 +116,7 @@ def main() -> None:
         n, _ = ear.hear(2.0)
         check("wrong sums: silence", not n and "not an answer" in ear.word)
         two.wrong_sum = False
-        two.mm[1] = near_core.DISTURBED
+        two.mm[1] = DISTURBED
         ear.hear(1.0)
         n, _ = ear.hear(2.0)
         check("another sound disturbs it: silence, never 'free'", n["near_1"] == 0 and n["near_2"] > 6)

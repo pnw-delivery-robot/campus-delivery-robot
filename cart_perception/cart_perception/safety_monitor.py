@@ -134,9 +134,9 @@ class SafetyMonitor(Node):
         self.turn = {"left": core.StopHold(), "right": core.StopHold()}     # stops turning that way: too close
         g = self._get
         # curves, turning and backing: slower as something comes close, and a stop before it touches
+        mounts = dict(zip([n for n in g("near_names") if n], zip(*[iter(g("near_poses"))] * 3)))
         self.guard = around.Guard((g("body_x_min") or -0.5, g("body_x_max") or g("front_x"), g("half_width")), g("decel"), g("react"), g("turn_margin"),
-                                  g("back_room"), g("resume_after"), near=dict(zip([n for n in g("near_names") if n], zip(*[iter(g("near_poses"))] * 3))), blind_back=g("blind_back"),
-                                  half_angle=g("near_half_angle"), use=g("near_use"))
+                                  g("back_room"), g("resume_after"), around.Echoes(mounts, g("near_half_angle"), g("near_use")), g("blind_back"))
         self.near_age = core.DataAge()
         self.reported = None
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -345,23 +345,35 @@ class SafetyMonitor(Node):
 
         out = Twist()
         if not no_data:
-            out.angular.z = 0.0 if edge or person and v >= 0 or too_close else w
-            out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
-        refused = ""
-        if g("watch_around"):
-            asked = has_cmd and (v, w) != (0.0, 0.0)    # not what is left of it: a stop is no letting go
-            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self._place(now), inch, not creep, asked)
+            self._fill(out, speed, w, edge or person and v >= 0, too_close)
+        refused = self._limit_around(out, now, (v, w) if has_cmd else (0.0, 0.0), inch, creep)
         self.cmd_pub.publish(out)
-        self.stop_pub.publish(Bool(data=no_data or blocked or bool(refused) and not out.linear.x or too_close and speed > 0))
+        self.stop_pub.publish(Bool(data=no_data or blocked or refused != "" and not out.linear.x or too_close and speed > 0))
         problem = self._first((not clock_ok, "clock-stopped"), (silent, "no-data:" + ",".join(silent)), (True, None))
         self._log(problem)
-        edge_near = refused and self.guard.why.startswith("edge")
-        reason = self._first((drop or edge_near, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
-                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close or refused and (v >= 0 or out.linear.x), "too-close-to-turn"),
-                             (refused, "too-close-behind"),
+        reason = self._first((drop or refused == "drop-off", "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
+                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close, "too-close-to-turn"), (refused, refused),
                              (min(ahead.scale, self.guard.share) < 1, "slow"), (True, "clear"))
         creep_word = self._first((not creep, "off"), (reason in ("slow", "clear", "no-command"), "on"), (True, reason))
         self._tell(problem or reason, ahead, now, creep_word)
+
+    @staticmethod
+    def _fill(out, speed, w, no_turn, too_close):
+        out.angular.z = 0.0 if no_turn or too_close else w
+        out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
+
+    def _limit_around(self, out, now, wanted, inch, creep):
+        """The guard takes speed away from `out`. -> the word for the way that it refused, or "". wanted: what the driver asks for, before anything was
+        taken away: a stop by this program is no letting go"""
+        if not self._get("watch_around"):
+            return ""
+        out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self._place(now), inch, not creep, wanted != (0.0, 0.0))
+        if not refused:
+            return ""
+        if self.guard.why.startswith("edge"):
+            return "drop-off"
+        # Backwards in a curve it may still let the cart go on straight: then only the turn is refused
+        return "too-close-to-turn" if wanted[0] >= 0 or out.linear.x else "too-close-behind"
 
     @staticmethod
     def _first(*reasons):

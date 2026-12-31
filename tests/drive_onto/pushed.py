@@ -173,13 +173,14 @@ class Pushed(Rig):
                     q.starts = self.world.t
             self._sense(tick, v, w)
             self._deliver()
-            self._ask(*(driver(self, since) if since > 0 else (0.0, 0.0)), since > 0 and not self.released)
+            wish = driver(self, since) if since > 0 else (0.0, 0.0)
+            self._ask(wish[0], wish[1], since > 0 and not self.released)
             for _, timer in self.w.timers:
                 timer()
             cmd = self.w.sent["/cmd_vel"][-1]
             self.told.append((self.t, cmd.linear.x, cmd.angular.z))
             del self.told[:-40]
-            for topic, sent in self.w.sent.items():
+            for sent in self.w.sent.values():
                 if len(sent) > 50:
                     del sent[:-5]
             if since > 0:

@@ -103,6 +103,14 @@ def test_a_look_at_the_empty_place_ends_the_memory_and_so_does_driving_far():
     assert not len(a.key)
 
 
+@pytest.mark.parametrize("y", [0.5, 0.52, 0.54, 0.55, 0.56, 0.58])
+def test_it_does_not_matter_where_in_the_grid_a_thing_stands(y):
+    a = around.Surroundings()
+    for k in range(15):
+        a.look("thing", np.array([[0.55, y]]), STILL, k * 0.1, False, 0.0)
+    assert len(a.remembered("thing", STILL, 3.0, 0.0)[0]) == 1
+
+
 def test_a_curb_that_it_passes_at_full_speed_is_remembered_all_along():
     """Found on 31 Dec with the attack's drives: from a rolling cart each look puts the edge a few centimetres elsewhere, and it was kept only where the cart had stood"""
     a, rng = around.Surroundings(), np.random.default_rng(5)
@@ -272,7 +280,7 @@ def test_a_silent_3d_lidar_has_not_seen_that_a_place_is_empty():
 def test_a_shaking_thumb_does_not_make_a_turn_into_backing():
     """12 cm behind the middle is free for a turn on the spot, whether the stick says 0 or a hair less"""
     for v in (0.0, -0.002):
-        g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 0.0)
+        g, w = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 0.0), 0.0
         for k in range(30):
             g.scan(np.array([[-0.63, 0.0]]), STILL, k * 0.1, NOBODY)
             w = g.limit(v, 0.4, k * 0.1, STILL)[1]
@@ -303,10 +311,8 @@ def test_a_lidar_that_went_silent_leaves_nothing_that_moves_along_with_the_cart(
     g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0)
     g.scan(np.array([[-0.65, 0.0]]), None, 0.0, NOBODY)
     g.cloud(np.array([[-0.65, 0.0]]), NONE, None, 0.0)
-    for k in range(20):
-        assert k > 6 or g.limit(-0.2, 0.0, k * 0.1, None, memory=False)[0] == 0.0
-        v = g.limit(-0.2, 0.0, k * 0.1, None, memory=False)[0]
-    assert v == pytest.approx(-0.2)
+    v = [g.limit(-0.2, 0.0, k * 0.1, None, memory=False)[0] for k in range(20)]
+    assert v[:7] == [0.0] * 7 and v[-1] == pytest.approx(-0.2)
 
 
 # ---------------------------------------------------------------- the ultrasonic sensors behind
@@ -317,7 +323,7 @@ class Listening(Backing):
     """Backs with two ultrasonic sensors and nothing remembered. far(x): what each of them says when the cart is there"""
 
     def __init__(self, far):
-        self.g, self.far = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS), far
+        self.g, self.far = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS)), far
         self.t = self.x = self.v = 0.0
         self.speeds = []
         self.run(1.5, 0.0)                              # a stop ends when the way was free for a second, also the one at the start
@@ -376,7 +382,7 @@ def test_one_made_up_echo_stops_nothing():
 
 def test_a_silent_sensor_is_not_a_free_way():
     """It counts as nobody looking: slower where that is asked for, and what a lidar remembers still stops the cart"""
-    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS, )
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS))
     for k in range(20):
         g.echo("left", math.inf, STILL, k * 0.1)
         g.limit(-0.3, 0.0, k * 0.1, STILL)
@@ -397,7 +403,7 @@ def test_echoes_never_free_what_a_lidar_saw():
 
 
 def test_without_odometry_the_newest_echo_still_stops_the_cart():
-    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS)
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS))
     for k in range(40):
         g.echo("left", math.inf if k < 20 else 0.15, None, k * 0.1)
         v = g.limit(-0.3 if k % 20 < 15 else 0.3, 0.0, k * 0.1, None)[0]
@@ -407,11 +413,11 @@ def test_without_odometry_the_newest_echo_still_stops_the_cart():
 @pytest.mark.parametrize("speed", [0.2, 0.4, 0.7, 1.0, 1.5])
 def test_somebody_who_walks_up_from_behind_is_heard(speed):
     """Found by the review of 31 Dec: from 0.4 m/s on no two readings were alike, and the cart backed on"""
-    c = Listening(lambda _x, _: math.inf)
-    x, sees = [-1.9], []
+    x, sees = [-3.5], []
+    c = Listening(lambda at, _: at - x[0] - 0.444 if at - x[0] - 0.444 < 1.5 else math.inf)
+    x[0] = -1.9
     for _ in range(60):
         x[0] += speed * 0.1
-        c.far = lambda at, _: x[0] * -1 + at - 0.444 if x[0] * -1 + at - 0.444 < 1.5 else math.inf
         c.step(-0.3)
         sees.append((-x[0] + c.x - 0.5035, c.v))
         if sees[-1][0] < 0.05:

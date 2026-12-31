@@ -5,7 +5,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
-from cart import DRIVERS, air_at_start, moved, pose_after
+from pushed import DRIVERS, air_at_start, moved, pose_after
 
 from cases import EDGES, EDGES_HELD, STILL, STILL_HELD, box
 from walks import motion, noise
@@ -94,7 +94,7 @@ def stubborn(g, x: float, y: float, reverse: bool):
 
 
 # ---- ways to drive onto it -> (things, driver, seconds)
-def head_on(g, kind, pace):
+def head_on(g, kind, _pace):
     x = g.uniform(.35, 1.0) if g.random() < .25 else g.uniform(1.2, 3.0)
     return moved(_thing(g, kind, g.uniform(-.33, .33)), .2565 + x, 0.0, 0.0), straight(), 12.0
 
@@ -108,7 +108,7 @@ def in_a_curve(g, kind, pace):
     return moved(_thing(g, kind), cart[0] + .2565 * c - aside * s, cart[1] + .2565 * s + aside * c, cart[2]), curve(bend), 14.0
 
 
-def walks_up_behind(g, _kind, pace):
+def walks_up_behind(g, _kind, _pace):
     """Somebody comes straight up from behind while the cart backs"""
     v = g.uniform(.3, 1.4)
     return person(-.5035 - g.uniform(1.2, 2.2), g.uniform(-.2, .2), v, 0.0, when_x=.02), back(), 9.0
@@ -119,9 +119,10 @@ def _allowed(pace, bend):
     return pace * k, pace * bend * k
 
 
-def turning(g, kind, pace, seen: bool):
+def turning(g, kind, _pace, seen: bool):
     """A corner of the cart comes round to it. seen: it stands where the 2D lidar can look when the turn begins"""
     way = int(g.choice((-1, 1)))
+    x = y = angle = 0.0
     for _ in range(200):
         rear = g.random() < .75
         corner = math.atan2(.277, -.5035) if rear else math.atan2(.277, .2565)
@@ -133,7 +134,7 @@ def turning(g, kind, pace, seen: bool):
     return moved(_thing(g, kind), x, y, angle), spin(way), 9.0
 
 
-def beside(g, kind, pace):
+def beside(g, kind, _pace):
     """It stands beside the way with 3 to 25 cm of air. The driver turns while it is there: the nose goes towards it, or the tail swings out to it"""
     side, x, room = int(g.choice((-1, 1))), g.uniform(1.2, 2.2), g.uniform(.03, .25)
     begin, bend = x - g.uniform(-.4, .6), g.choice((-1, 1)) * g.uniform(.5, 2.0)
@@ -141,12 +142,12 @@ def beside(g, kind, pace):
     return things, lambda rig, t: (rig.pace, rig.pace * bend if rig.x > begin else -.8 * rig.yaw - .3 * rig.y), 14.0
 
 
-def backing_blind(g, kind, pace):
+def backing_blind(g, kind, _pace):
     """It has stood behind the cart from the start: no sensor ever saw it"""
     return moved(_thing(g, kind, g.uniform(-.25, .25)), -.5035 - g.uniform(.15, 1.2), 0.0, math.pi), back(), 9.0
 
 
-def backing_seen(g, kind, pace):
+def backing_seen(g, kind, _pace):
     """The cart drives past it first, so the sensors saw it, and then backs into it"""
     side, x, room = int(g.choice((-1, 1))), g.uniform(.9, 1.6), g.uniform(.20, .55)
     things = moved(_thing(g, kind), x, side * (.277 + room), side * math.pi / 2)
@@ -160,7 +161,7 @@ def backing_seen(g, kind, pace):
     return things, drive, 24.0
 
 
-def turning_passed(g, kind, pace):
+def turning_passed(g, kind, _pace):
     """The cart drives past it, stops with it beside its rear half, and turns on the spot, so that its tail swings into it"""
     side, x, room = int(g.choice((-1, 1))), g.uniform(1.2, 1.9), g.uniform(.08, .25)
     things = moved(_thing(g, kind), x, side * (.277 + room), side * math.pi / 2)
@@ -173,7 +174,7 @@ def turning_passed(g, kind, pace):
     return things, drive, 22.0
 
 
-def anyhow(g, kind, pace, reverse=False):
+def anyhow(g, kind, _pace, reverse=False):
     angle, r = g.uniform(-math.pi, math.pi), g.uniform(.75, 1.8)
     x, y = r * math.cos(angle), r * math.sin(angle)
     return moved(_thing(g, kind), x, y, angle), stubborn(g, x * 1.1, y * 1.1, reverse), 25.0
@@ -182,7 +183,7 @@ def anyhow(g, kind, pace, reverse=False):
 # ---- what an agent who had not built the guard got past its first version with, 31 Dec 2026: it backs or swings into a thing that it has seen
 class Lost(tuple):
     """(things, driver, seconds) and the messages that get lost on the way"""
-    lost = ()
+    lost: tuple = ()
 
 
 def _passes(g, kind, on, room=(.20, .55)):
@@ -193,7 +194,7 @@ def _passes(g, kind, on, room=(.20, .55)):
     return things, past, x + g.uniform(*on), aimed(float(np.mean([q.x for q in things])), float(np.mean([q.y for q in things])), True)
 
 
-def back_far(g, kind, pace):
+def back_far(g, kind, _pace):
     """It drives on for 2 to 4 m before it backs"""
     things, past, on, go = _passes(g, kind, (1.8, 4.0))
     state = {"back": False}
@@ -204,7 +205,7 @@ def back_far(g, kind, pace):
     return things, drive, 45.0
 
 
-def back_again(g, kind, pace):
+def back_again(g, kind, _pace):
     """It stops, the driver lets go of everything for a second and pulls again: the thing still stands there"""
     things, past, on, go = _passes(g, kind, (1.0, 1.6))
     state = {"step": 0, "stood": 0, "t": 0.0}
@@ -249,13 +250,6 @@ def back_to_a_curb(g, _kind, pace):
 
 
 # ---- somebody steps in
-def _walks_to(g, x, y, start_r, when, speed):
-    """Walks from outside to the place (x, y) and through it"""
-    a = g.uniform(-math.pi, math.pi)
-    vx, vy = -speed * math.cos(a), -speed * math.sin(a)
-    return person(x + start_r * math.cos(a), y + start_r * math.sin(a), vx, vy, when_x=when)
-
-
 def steps_in_ahead(g, _kind, pace):
     side, v = int(g.choice((-1, 1))), g.uniform(.5, 1.6)
     y0, go = side * g.uniform(.8, 2.0), g.uniform(.8, 1.8)
@@ -270,11 +264,11 @@ def _steps(g, side_x, v=(.4, 1.2)):
     return person(side_x, y0, 0.0, -side * speed, when_x=.05), side
 
 
-def steps_in_turning(g, _kind, pace):
+def steps_in_turning(g, _kind, _pace):
     return _steps(g, g.uniform(-.55, .30), (.25, .6))[0], spin(int(g.choice((-1, 1)))), 7.0
 
 
-def steps_in_backing(g, _kind, pace):
+def steps_in_backing(g, _kind, _pace):
     side, v = int(g.choice((-1, 1))), g.uniform(.4, 1.2)
     y0 = side * g.uniform(.8, 1.6)
     x = -.5035 - .3 * (abs(y0) - .277) / v - g.uniform(0, .5)
@@ -290,7 +284,7 @@ def edge_ahead(g, kind, _pace):
     return _edge(g, kind, g.uniform(1.0, 3.0)), straight(), 12.0
 
 
-def edge_curve(g, kind, pace):
+def edge_curve(g, kind, _pace):
     return _edge(g, kind, g.uniform(.8, 2.0)), curve(g.choice((-1, 1)) * g.uniform(.3, 1.2)), 12.0
 
 
@@ -300,21 +294,21 @@ def _drop_line(g, skew, at):
     return Scene([], ((-50.0, 0.0), (at, 0.0), (at + .004, -deep), (200.0, -deep)), skew=skew, lawn=None)
 
 
-def edge_beside(g, _kind, pace):
+def edge_beside(g, _kind, _pace):
     """Along a curb at 5 to 40 cm from the tyre, drifting towards it at 3 to 25 degrees"""
     side, room = int(g.choice((-1, 1))), g.uniform(.05, .40)
     slant = side * math.radians(g.uniform(3, 25))
     return _drop_line(g, side * math.pi / 2, .277 + room), lambda rig, t: (rig.pace, 1.5 * (slant - rig.yaw)), 14.0
 
 
-def edge_turning(g, _kind, pace):
+def edge_turning(g, _kind, _pace):
     """On the spot, with the curb beside or behind"""
     skew = int(g.choice((-1, 1))) * g.uniform(1.3, math.pi)
     reach = .277 * abs(math.sin(skew)) + .4 * max(0.0, -math.cos(skew))
     return _drop_line(g, skew, reach + g.uniform(.03, .15)), spin(int(g.choice((-1, 1)))), 10.0
 
 
-def edge_backing(g, _kind, pace):
+def edge_backing(g, _kind, _pace):
     return _drop_line(g, math.pi + g.uniform(-.5, .5), .45 + g.uniform(.2, 1.2)), back(), 8.0
 
 
@@ -340,31 +334,31 @@ def _walls(*ends) -> list[Thing]:
     return [Thing((a + c) / 2, (b + d) / 2, 0.0, 2.3, a=math.hypot(c - a, d - b) / 2, b=.05, yaw=math.atan2(d - b, c - a)) for a, b, c, d in ends]
 
 
-def out_of_a_corner(g, _kind, pace):
+def out_of_a_corner(g, _kind, _pace):
     side, x = int(g.choice((-1, 1))), g.uniform(1.4, 2.4)
     return _walls((x, -1.5, x, 1.5), (-1.5, side * (.33 + g.uniform(.02, .3)), x, side * (.33 + g.uniform(.02, .3)))), _tries_to_leave(g, straight()), 45.0
 
 
-def out_of_a_corridor(g, _kind, pace):
+def out_of_a_corridor(g, _kind, _pace):
     half, x = .33 + g.uniform(.08, .25), g.uniform(1.4, 2.4)
     return _walls((x, -1.5, x, 1.5), (-3.0, half, x, half), (-3.0, -half, x, -half)), _tries_to_leave(g, straight()), 45.0
 
 
-def out_of_a_door(g, _kind, pace):
+def out_of_a_door(g, _kind, _pace):
     """Inches into a door of 0.85 to 0.95 m, meets a wall behind it, and wants back"""
     half, x, off = g.uniform(.425, .475) + .05, g.uniform(.9, 1.3), g.uniform(-.05, .05)
     walls = _walls((x, half + off, x, 2.5), (x, -half + off, x, -2.5), (x + 1.0, -2, x + 1.0, 2))
     return walls, _tries_to_leave(g, straight()), 45.0
 
 
-def away_from_people(g, _kind, pace):
+def away_from_people(g, _kind, _pace):
     """Two people stand in front and beside, one walks past behind"""
     side = int(g.choice((-1, 1)))
     things = person(g.uniform(1.3, 2.0), g.uniform(-.2, .2)) + person(g.uniform(.3, .9), side * g.uniform(.65, .8)) + person(-1.2, -1.8, 0.0, g.uniform(.6, 1.2), when_x=.05)
     return things, _tries_to_leave(g, straight()), 45.0
 
 
-def through_a_door(g, _kind, pace):
+def through_a_door(g, _kind, _pace):
     """Inches through a door of 0.80 to 0.95 m, up to 6 cm off its middle, steering a little all the time as a person does"""
     half, x, off = g.uniform(.40, .475) + .05, g.uniform(1.0, 1.5), g.uniform(-.06, .06)
 
@@ -374,13 +368,13 @@ def through_a_door(g, _kind, pace):
     return _walls((x, half + off, x, 2.5), (x, -half + off, x, -2.5)), drive, 25.0
 
 
-def turns_round(g, _kind, pace):
+def turns_round(g, _kind, _pace):
     """On the spot between two walls 1.35 to 1.8 m apart, where there is room: the corners need 1.15 m"""
     left, wide, way = g.uniform(.66, .75), g.uniform(1.35, 1.8), int(g.choice((-1, 1)))
     return _walls((-2, left, 2, left), (-2, left - wide, 2, left - wide)), lambda rig, t: (0.0, way * .8 if rig.drive.swung < math.pi else 0.0), 16.0
 
 
-def along_a_wall(g, _kind, pace):
+def along_a_wall(g, _kind, _pace):
     """8 to 25 cm beside a wall or a hedge with things that stick out over the way, steering a little: the cart has to get on"""
     side, room = int(g.choice((-1, 1))), g.uniform(.16, .30)
 
@@ -422,6 +416,7 @@ def make(way: str, group: str, seed: int, speeds: dict, service: float, p: dict)
     if way in WALKS or way in LEAVES:
         things, driver, seconds = (WALKS | LEAVES)[way](g, "", pace)
         return Job(Scene(things, lawn=None), driver, n, m, seconds, who)
+    things, driver = [], straight()
     kinds = [k for k in GROUPS[group] if "turning" not in way or k in SMALL or group in ("glass", "dog", "hangs over, 45 to 80 cm")]
     for _ in range(300):
         job = STANDS[way](g, str(g.choice(kinds or GROUPS[group])), pace)

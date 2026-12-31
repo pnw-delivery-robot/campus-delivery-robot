@@ -138,27 +138,27 @@ class Surroundings:
         q = np.round(p / size).astype(np.int64) + (1 << 20)
         return (kind << 42) + (q[:, 0] << 21) + q[:, 1]
 
-    def _places(self) -> np.ndarray:
-        return (np.stack([self.key >> 21 & (1 << 21) - 1, self.key & (1 << 21) - 1], 1) - (1 << 20)) * FINE
+    @staticmethod
+    def _places(key: np.ndarray) -> np.ndarray:
+        return (np.stack([key >> 21 & (1 << 21) - 1, key & (1 << 21) - 1], 1) - (1 << 20)) * FINE
 
     def look(self, kind: str, p: np.ndarray, pose, t: float, from_3d: bool, way: float) -> None:
         """What a lidar saw at time t from pose: p in base_link. way: metres that the wheels have rolled"""
         fixed = turned(p[np.hypot(p[:, 0], p[:, 1]) < self.reach], pose)
         if from_3d:
             self.now_3d[kind] = fixed
-        number = self.KINDS.index(kind)
-        self._watch(np.unique(self._keys(number, fixed, CELL)), t)
-        seen = np.unique(self._keys(number, fixed))
+        seen = np.unique(self._keys(self.KINDS.index(kind), fixed))
+        self._watch(np.unique(self._squares(seen)), t)
         old, new = _find(self.key, seen)
         self.kept[old, :2], self.kept[old, 2] = (t, way), np.maximum(self.kept[old, 2], from_3d)
         if len(new):
             self._sort(np.concatenate([self.key, new]), np.concatenate([self.kept, np.tile([t, way, from_3d, 0], (len(new), 1))]))
         still = self.square[(self.stood[:, 1] - self.stood[:, 0] >= self.still) & (self.stood[:, 2] >= self.LOOKS)]
-        self.kept[np.isin(self._squares(), still), 3] = 1
+        self.kept[np.isin(self._squares(self.key), still), 3] = 1
 
-    def _squares(self) -> np.ndarray:
-        """The square of 10 cm in which each remembered place lies"""
-        return self._keys(0, self._places(), CELL) + (self.key >> 42 << 42)
+    def _squares(self, key: np.ndarray) -> np.ndarray:
+        """The square of 10 cm in which each place lies"""
+        return self._keys(0, self._places(key), CELL) + (key >> 42 << 42)
 
     def _watch(self, seen: np.ndarray, t: float) -> None:
         """Counts for how long something has been in each square"""
@@ -176,7 +176,7 @@ class Surroundings:
 
     def forget(self, pose, t: float, way: float, seen_free) -> None:
         """seen_free(x, y, by_3d) of base_link points -> does that lidar look at the place now, and past it?"""
-        p, old, by_3d = turned(self._places(), pose, back=True), t - self.kept[:, 0], self.kept[:, 2] > 0
+        p, old, by_3d = turned(self._places(self.key), pose, back=True), t - self.kept[:, 0], self.kept[:, 2] > 0
         gone = (old > np.where(by_3d, self.PAUSE, .5)) & seen_free(p[:, 0], p[:, 1], by_3d)
         gone |= (way - self.kept[:, 1] > self.forget_after) | (old > self.PAUSE) & (self.kept[:, 3] == 0)   # or it moved, or was noise
         self.key, self.kept = self.key[~gone], self.kept[~gone]
@@ -185,13 +185,13 @@ class Surroundings:
         """/odom counts from another place since now: what was at pose `old` is at pose `new`"""
         for kind, p in self.now_3d.items():
             self.now_3d[kind] = turned(turned(p, old, back=True), new)
-        kind, p = self.key >> 42, turned(turned(self._places(), old, back=True), new)
+        kind, p = self.key >> 42, turned(turned(self._places(self.key), old, back=True), new)
         self._sort(self._keys(0, p) + (kind << 42), self.kept)
         self.square, self.stood = self.square[:0], self.stood[:0]
 
     def empty(self, spot: np.ndarray, radius: float) -> None:
         """Somebody says that nothing stands there: no thing is remembered within `radius` of these places in the fixed frame. An edge stays"""
-        stays = (self.key >> 42 != 0) | (_nearest(self._places(), spot) > radius)
+        stays = (self.key >> 42 != 0) | (_nearest(self._places(self.key), spot) > radius)
         self.key, self.kept = self.key[stays], self.kept[stays]
 
     def newest(self, kind: str, pose) -> np.ndarray:
@@ -201,7 +201,7 @@ class Surroundings:
     def remembered(self, kind: str, pose, t: float, way: float) -> tuple[np.ndarray, np.ndarray]:
         """What nobody sees any more, in base_link of now, and the doubt about each place in metres"""
         which = (self.key >> 42 == self.KINDS.index(kind)) & (t - self.kept[:, 0] > .3) & (self.kept[:, 3] > 0)
-        return turned(self._places()[which], pose, back=True), self.DOUBT + self.DRIFT * (way - self.kept[which, 1])
+        return turned(self._places(self.key)[which], pose, back=True), self.DOUBT + self.DRIFT * (way - self.kept[which, 1])
 
 
 def _find(known: np.ndarray, seen: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -239,7 +239,7 @@ class Echoes:
         self.forget_after = forget_after
         self.last = {name: [] for name in mounts}       # the newest three (range, time)
         self.track = dict.fromkeys(mounts, math.inf)    # how far off the thing was that it heard last
-        self.same = {name: (math.inf, 0.0) for name in mounts}                       # a number, and the way when it was said first
+        self.same = dict.fromkeys(mounts, (math.inf, 0.0))                           # a number, and the way when it was said first
         self.muted: dict[str, float] = {}               # sensors whose thing a person has declared not to be there -> what they said then
         self.kept = np.zeros((0, 6))                    # x, y in the fixed frame, when heard, way then, how far off it was, which sensor
 
@@ -372,23 +372,23 @@ class Guard:
     It only takes speed away. A stop holds for the way that was refused, until that way has been free for `resume_after` seconds; every other way
     out stays open. What is only remembered stops the cart too. The way out, should that memory be wrong: ask for no movement and hold the inch button
     for SAYS_SO seconds. That is a person's word that nothing stands there: the place is forgotten, that one alone, and the next METRES_AFTER go
-    at blind_speed. What a lidar sees now, and an edge, are never overruled."""
+    at BLIND_SPEED. What a lidar sees now, and an edge, are never overruled."""
 
     LEAST = 0.15                                        # less of the asked speed than this is a stop
     SHAKE = 0.03                                        # m/s backwards: up to there a thumb may shake on a stick. The room behind grows with it, so a turn on the spot needs none
     FRESH = 0.6                                         # s: what a lidar saw longer ago is not "now". The monitor stops by itself when one goes silent
-    SAYS_SO, METRES_AFTER, SPOT = 3.0, 0.5, 0.35        # s, m, and m round the place that stopped the cart
+    SAYS_SO, METRES_AFTER, SPOT, BLIND_SPEED = 3.0, 0.5, 0.35, 0.15     # s, m, m round the place that stopped the cart, m/s
 
-    def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15,
-                 near: dict | None = None, blind_back: float = 0.20, half_angle: float = math.radians(30), use: float = 0.70):
-        """near: the ultrasonic sensors that are on the cart. blind_back: m/s backwards while they are there and one of them says nothing"""
+    def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, echoes: Echoes | None = None,
+                 blind_back: float = 0.20):
+        """echoes: the ultrasonic sensors that are on the cart. blind_back: m/s backwards while they are there and one of them says nothing"""
         self.outline, self.decel, self.react, self.margin = outline, 0.6 * decel, react, margin     # softer than a stop
         self.back_room = back_room                      # backing goes by memory and the wheels' count. Not at the sides, or it could not back out of a door
-        self.resume_after, self.blind_speed = resume_after, blind_speed
+        self.resume_after = resume_after
         self.around, self.raw = Surroundings(), {"thing": np.zeros((0, 2)), "drop": np.zeros((0, 2))}
         self.holds = {way: core.StopHold() for way in ("left", "right", "back", "ahead")}
         self.flat, self.flat_at, self.cloud_at = np.zeros((0, 2)), -math.inf, -math.inf        # the 2D lidar's points; when each lidar looked last
-        self.echoes, self.blind_back = Echoes(near or {}, half_angle, use), blind_back
+        self.echoes, self.blind_back = echoes or Echoes({}), blind_back
         self.way = 0.0                                  # metres that the wheels have rolled, either way, turning on the spot too
         self.share = 1.0                                # of the asked speed
         self.why = ""                                   # what slows the cart down most, or did when it was stopped: "thing", "edge", "echo", "slowly", "thing-remembered"...
@@ -491,7 +491,7 @@ class Guard:
         if v < 0 and self.echoes.mounts and not self.echoes.listening(t):
             shares["slowly"] = max(self.LEAST, self.blind_back / abs(v))
         if self.way < self.slow_until:
-            shares["slowly"] = min(shares.get("slowly", 1.0), max(self.LEAST, self.blind_speed / speed))
+            shares["slowly"] = min(shares.get("slowly", 1.0), max(self.LEAST, self.BLIND_SPEED / speed))
         least = min(shares, key=lambda name: shares[name], default="")
         if not least or shares[least] >= 1:
             return 1.0, None

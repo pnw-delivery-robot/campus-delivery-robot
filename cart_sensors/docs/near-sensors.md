@@ -3,12 +3,12 @@
 **Not bought, not tested on hardware.** Picked on 31 December 2026 in simulation: [the report](../../docs/reports/2026-12-31-never-onto-things/README.md). The tests use pretend sensors.
 
 Nothing else on the cart looks straight back: the 3D LiDAR looks forward and down, the 2D one is hidden by the frame. Two DFRobot SEN0591 (a DYP A22) sit on the
-rear top rail under the cargo box, 15 cm left and right of the middle, 36 cm up, and look straight back.
+rear top cross rail under the cargo box, 15 cm left and right of the middle, 35 cm up, and look straight back. Where exactly: `sensors.near` in `params/cart.yaml`.
 
 | Topic | What |
 | --- | --- |
-| `/near/ranges` | `sensor_msgs/Range`, one for each sound, about 16 a second for both together. `header.frame_id` is the sensor's name in `params/cart.yaml`. `inf`: no echo |
-| `/near/state` | One line for people: `near_left=ok near_right=ok`, or why one is silent |
+| `/near/ranges` | `sensor_msgs/Range`, one for each sound, about 16 a second for both together. `header.frame_id` is `near_1` (left) or `near_2`, its number on the wires. `inf`: no echo |
+| `/near/state` | One line for people: `near_1=ok near_2=ok`, or why one is silent |
 
 ```bash
 ros2 run cart_sensors near --ros-args -p give_address:=2      # once, for the right one, alone on the wires: from the factory both are number 1
@@ -24,7 +24,8 @@ python tests/near_node_check.py                               # the real program
 
 **What the safety monitor does with it** (`sensors.near.fitted: true` in `params/cart.yaml` switches it on). An echo says how far, not in which direction, so the thing
 is taken to stand anywhere on that arc. The cart slows down and stops before it when it backs up or swings its tail there. An echo never frees what a LiDAR saw.
-A sensor that says nothing for 0.6 s means "nobody looks there", not "free".
+A sensor that says nothing for 0.6 s, or the same number while the cart rolls 10 cm (ice, a loose cable in front of it), means "nobody looks there", not "free": the cart still backs up,
+at 0.2 m/s at most, and stops for what it remembers. Every sensor gets its settings before the first question and again after each silence.
 
 **What it misses.** Drop-offs. Things under about 15 cm close behind. Boards that stand slanted send the sound away. Thin poles and thick cloth answer weakly: car makers warn of both. A sensor
 with snow, ice or mud on it may say "no echo": wipe it and hold a hand in front of it before each trip.

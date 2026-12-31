@@ -71,7 +71,7 @@ turning. `perception.launch.py lidar3d:=false` drives without the 3D LiDAR; the 
 `clear3d_m=none(not-required)`. Reversing is limited to 0.3 m/s and turning to 0.4 rad/s (`reverse_limit`,
 `yaw_limit`); forward speed drops with the yaw rate, so the curve stays the same.
 
-**No sensor looks behind the cart.** It reverses at up to 0.3 m/s. Since 30 Dec 2026 it stops for what it has passed and still remembers
+**No sensor looks behind the cart** until the ultrasonic ones are fitted. It reverses at up to 0.3 m/s. Since 31 Dec 2026 it stops for what it has passed and still remembers
 ("Never onto something"), but **not for whoever steps in there, and not for what stood there when it was switched on**. Whoever drives has to look.
 
 **All these numbers are provisional**: chosen by hand, tried only in the logic tests (`test/test_silence.py` injects
@@ -142,8 +142,8 @@ flat, so the slope alone says `ok`. The height of the near spot tells (`drop_hei
   curb stays still and says `no-data:curb-...`: roll it back by hand.
 - At a drop-off the only motion left is straight back, at most 0.3 m/s. Turning on the spot moves one driven wheel
   forward by up to 0.27 m, and the sensors cannot tell how close the edge is. Turning comes back after 1 s without a drop.
-- Nothing sees an edge **beside or behind** the cart. When it turns on the spot the casters swing 0.57 m round the
-  axle. Beside a curb a person has to watch.
+- The curb sensors see no edge **beside or behind** the cart. The 3D LiDAR does, beside it, and the cart remembers it ("Never onto something"). When it turns on the spot the casters swing
+  0.57 m round the axle: beside a curb that it has not driven along, a person has to watch.
 
 ## Turning beside something
 
@@ -198,21 +198,24 @@ stay free, so it can drive out; a planner that only knows turning on the spot wi
 Jih, 30 Dec 2026: "do what DJI drones do where we cant drive the cart directly onto things", "and also the self driving too". Straight ahead that was so already: the cart
 slows down from 2.6 m on and stops. `around.py` adds the rest, inside the safety monitor, for every driver alike. It only takes speed away.
 
-- **What the 3D LiDAR sees counts in curves and on the spot too**: low boxes, table tops, bars, handlebars. Until now only the 2D LiDAR's one plane, 0.30 m up, did.
-- **An edge beside the cart** that the 3D LiDAR sees, more than 8 cm down, stops the drive towards it. The curb sensors look ahead only, 15 cm left and right of the
-  middle, and a cart that drifts to a curb at a flat angle puts a wheel over before they see it.
-- **A short memory.** A thing or edge that stood still for a second within 1.6 m stays known when it drops out of view, for the next 6 m of driving. So the cart does not
-  back or swing into what it has just passed. It needs `/odom`. A look at the empty place ends the memory. People who walk by leave none.
-- **Slower first.** The cart gets only the speed from which it can still stop in the way that is left (half as hard as a real stop), down to a quarter; less than that is a stop.
+- **What the 3D LiDAR sees counts in curves and on the spot too**: low boxes, table tops, bars, handlebars. Before, only the 2D LiDAR's one plane, 0.30 m up, did.
+- **An edge beside the cart** that the 3D LiDAR sees, more than 7 cm under the walk, stops the drive towards it. The walk is followed outward from the wheels, so a legal ramp is
+  no edge. The curb sensors look ahead only, and a cart that drifts to a curb at a flat angle puts a wheel over before they see it.
+- **A memory.** A thing or edge that stood still for a second within 3 m stays known when it drops out of view, for the next 12 m of driving. So the cart does not back or swing
+  into what it has passed. It needs `/odom`; when the wheels' count jumps or starts anew, what is remembered comes along. A look at the empty place ends the memory. People who walk by leave none.
+- **The ultrasonic sensors behind**, once they are on the cart ([`near`](../cart_sensors/docs/near-sensors.md)): an echo that two of three sounds agree on stops the way back. No echo is no
+  promise. If one says nothing, or the same number while the cart rolls, nobody looks behind: it backs at 0.2 m/s at most.
+- **Slower first.** The cart gets only the speed from which it can still stop in the way that is left, with 60 % of the braking of a real stop; under 15 % of what was asked is a stop.
 - **There is a way out.** A stop holds only for the way that was refused; every other way stays open. If what the cart remembers is gone in truth: turn a little, so that
-  a LiDAR sees the place, or let go, then hold the pad's inch button and pull again. Then only what is seen now counts, at 0.15 m/s at most.
+  a LiDAR sees the place, or leave the stick in the middle and hold the pad's inch button for 3 s. That empties the memory within 35 cm of what stopped it, never an edge, and the cart goes on at
+  0.15 m/s for half a metre. **The keyboard has no such button**: drive forward and look again, or take the pad.
 
-`round=` in `/perception/safety` is the share of the speed that is left and why (`thing`, `edge`, with `-remembered`). The words are `too-close-to-turn`, `too-close-behind` and
-`drop-off`. `watch_around:=false` gives the old behaviour back.
+`round=` in `/perception/safety` is the share of the speed that is left and why (`thing`, `edge`, `echo`, with `-remembered`); `behind=` says `heard` or `nobody-looks`. The words are
+`too-close-to-turn`, `too-close-behind` and `drop-off`. The parameter `watch_around` of the node, set to false, gives the old behaviour back.
 
-**Not seen, whoever drives:** glass; anything under 8 cm; a thin pole or a low thing that stood behind the LiDARs from the start; whoever steps in behind; an edge behind that the
-cart has not passed. While a person creeps the cart home without a LiDAR the memory is off, and that person is the lookout. How well it works, in simulation only:
-[the report](../docs/reports/2026-12-30-never-onto-things/README.md).
+**Not seen, whoever drives:** glass; anything under 8 cm; whatever stood behind the cart from the start and whoever steps in there, as long as the ultrasonic sensors are not fitted; low things of 15 cm or less
+that it saw from more than 2 m only; an edge behind that the cart has not passed. While a person creeps the cart home without a LiDAR the memory is off, and that person is the lookout. How well it
+works, in simulation only: [the report](../docs/reports/2026-12-31-never-onto-things/README.md).
 
 ## People walking in from the side
 
