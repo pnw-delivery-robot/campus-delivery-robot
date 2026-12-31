@@ -13,6 +13,16 @@ defaults:
   run:
     shell: bash                # GitHub then adds -eo pipefail. Without it "check | tee file" passes whatever the check says (tests/ci_no_hidden_failure_test.py)
 jobs:
+  hunt:
+    # TEMPORARY, taken out again before review: does the keyboard program ever fail to start on GitHub's own machine?
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {n: [1, 2, 3, 4, 5, 6, 7, 8]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml pytest
+      - run: cd tools && for i in 1 2 3 4 5; do python -m pytest -q tests/test_late_keys.py -k "not seed"; done
   log-updated:
     # Rule 1 in CLAUDE.md: a PR that changes code or params also brings a log entry, a file of its own so that no two PRs clash.
     if: github.event_name == 'pull_request'
