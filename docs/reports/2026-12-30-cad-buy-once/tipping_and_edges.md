@@ -24,6 +24,16 @@ Model: the MuJoCo cart of 24 Dec ([`setup.sh`](sims/setup.sh) builds it), with t
 **A slap is enough, too:** 200 N sideways at 0.67 m tips the empty cart in 0.10 s, 150 N in 0.16, 100 N in 0.30; with 5 kg of food 0.14, 0.21 and 0.45. So the stop button faces up since 30 Dec: a hand that hits it pushes the cart onto the ground.
 A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Grip, 10 % more or less weight and a middle 20 to 30 mm elsewhere change these by a tenth at most. **So where and how hard people push matters most, and nobody has measured it.**
 
+**Lighter means easier to push over, and that is a price of the brakes' target.** Sum by hand, a slow push from the side at the box's rim, casters turned inward (31 Dec):
+
+| | 27 Dec, 22.51 kg | 30 Dec, 20.56 kg | with the near sensors, 20.57 kg |
+| --- | --- | --- | --- |
+| Empty | 68.5 N | 61.8 N | 61.7 N |
+| 5 kg of food in the middle | 80.9 N | 72.2 N | 72.1 N |
+| 5 kg of food badly placed | 77.9 N | 67.2 N | 67.1 N |
+
+So the redrawn cart goes over with about a tenth less push than the one before. The two back sensors and the holes made for them change nothing. Looked for something light and cheap that raises it, found nothing worth buying: small wheels beside the rear corners touch the ground too late (0 to 7 N more, 0.3 kg, and the brakes fall to 1.98), casters 9 mm further out give 1.4 N, drive wheels 20 mm further out on each side 3 N.
+
 **Off a kerb,** one wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
 
 | Drop | Forwards at 0.55 m/s, met at 10 to 45 degrees | Backwards at 0.2 m/s, 10 to 45 degrees |

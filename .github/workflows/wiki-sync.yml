@@ -9,6 +9,9 @@ on:
 permissions: {}
 concurrency:
   group: wiki
+defaults:
+  run:
+    shell: bash      # with -eo pipefail: a failure inside a pipe counts
 jobs:
   sync:
     if: github.ref == 'refs/heads/main'      # a run by hand from another branch does nothing

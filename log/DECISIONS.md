@@ -508,3 +508,8 @@ No brake and no stop is made cheaper to get there. On 30 Dec: the lab lends the 
 Picked for it: the LG290P GPS kit (not the ZED-F9P), the 15 Ah battery (not 20), a 130 mm foam block in the cargo box, aluminium from Zoro. The Jetson is hoped for as a loan. No camera in the first build.
 What this changes: plan v4 (D-017) and the 3,000 to 4,000 ceilings are out of date. `docs/parts-list.csv` is the list and `tools/budget_check.py` fails over the limit.
 What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), rubber casters (D-032; now a US shop's, not Blickle's), and every pick of a product stays provisional (D-031).
+
+## D-035 · 2026-12-31 · The cart keeps its place by three rules that are on by default (Jih)
+Jih: "Switch 128 on". Cars in a car park are no landmarks (`cars_out`), the map or what stands round the cart judges GPS against the wheels (`witnesses`), and the cart waits 90 s, not 30, for a sure position before it calls a person (`unsure_for`).
+Why: in 60 simulated trips 26 were lost over the position without them and none with them, together with the slab edge change of pull request 127, which stays off.
+What stays open: 6 of 124 planted faults still end sure of a wrong place; without the slab edge change only 24 pairs of trips stand behind it until the exam's next run. `docs/ideas/2026-12-30-position-parked-cars.md`, part 3.

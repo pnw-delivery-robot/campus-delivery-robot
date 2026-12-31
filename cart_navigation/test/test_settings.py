@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from cart_navigation.settings import for_the_cart
+from cart_navigation.settings import POSITION_SWITCHES, UNSURE_FOR, for_the_cart
 
 PACKAGE = Path(__file__).resolve().parents[1]
 PARAMS = yaml.safe_load((PACKAGE.parent / "params/cart.yaml").read_text(encoding="utf-8"))
@@ -51,3 +51,8 @@ def test_the_controller_keeps_away_from_things_but_less_than_the_planner():
     assert half + .08 < half + pad < yaml.safe_load(wide["footprint"])[0][1]                       # more would close gaps that the planner takes
     farthest = max(math.hypot(abs(x) + pad, abs(y) + pad) for x, y in yaml.safe_load(local["footprint"]))
     assert local["inflation_layer"]["inflation_radius"] > farthest                                  # else Nav2 misses contacts of a corner
+
+
+def test_the_cart_keeps_its_place_as_jih_switched_it_on():
+    """31 Dec 2026, "Switch 128 on". Off again is a decision about driving: docs/ideas/2026-12-30-position-parked-cars.md"""
+    assert POSITION_SWITCHES == {"cars_out": True, "witnesses": True} and UNSURE_FOR == 90

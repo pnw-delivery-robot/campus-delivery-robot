@@ -43,7 +43,7 @@ In simulation only. The numbers are from 24 to 30 December.
 | Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing 21 to 58 times per 100 m with people beside it | Kept | [cart_perception](../../cart_perception/README.md) |
 | Fewer stops for nothing: watch a person's near side, discount lidar noise, ignore a single lost curb reading | From 21 to 7 per 100 m, but in 15 of 896 drives of an attacker it touched people whom today's code avoids, and it missed thin stakes | **Thrown away** (30 December), simulation only; the test stays | [report](../reports/2026-12-30-false-stops/README.md) |
 | Let the controller keep 0.10 m from things instead of 0.03 | Past a parked sign and bin in 12 of 12 drives, before 4 of 12; nothing lost at 32 places that went well | Waits for Jih's yes (30 December), simulation only | [report](../reports/2026-12-30-parked-objects/README.md) |
-| The cart keeps its place when parked cars change and GPS lies: leave car parks out of the map, let the surroundings judge GPS, wait longer | Trips lost over the position: 11 of 24 before, 0 of 24 after, simulation only. The other losses, slab edges first, stay | Kept, switched off until Jih says otherwise (30 December) | [record](2026-12-30-position-parked-cars.md) |
+| The cart keeps its place when parked cars change and GPS lies: leave car parks out of the map, let the surroundings judge GPS, wait longer | Trips lost over the position: 11 of 24 before, 0 of 24 after, simulation only. The other losses, slab edges first, stay | Kept, switched on by Jih on 31 December | [record](2026-12-30-position-parked-cars.md) |
 
 ## On the list, no result yet
 

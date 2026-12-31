@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-3D
+3E
   9
 $SURFTAB1
  70
@@ -1377,7 +1377,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-39
+3A
 330
 8
 100
@@ -1749,7 +1749,7 @@ ACAD
   0
 APPID
   5
-3A
+3B
 330
 3
 100
@@ -1763,7 +1763,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-3B
+3C
 330
 3
 100
@@ -2143,9 +2143,29 @@ AcDbCircle
  40
 3.225000000000136
   0
-ARC
+CIRCLE
   5
 33
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+42.0
+ 20
+42.0
+ 30
+0.0
+ 40
+18.25
+  0
+ARC
+  5
+34
 330
 17
 100
@@ -2171,7 +2191,7 @@ AcDbArc
   0
 ARC
   5
-34
+35
 330
 17
 100
@@ -2197,30 +2217,6 @@ AcDbArc
   0
 LINE
   5
-35
-330
-17
-100
-AcDbEntity
-  8
-CUT
-100
-AcDbLine
- 10
-0.0
- 20
-71.0
- 30
-0.0
- 11
-0.0
- 21
-5.0
- 31
-0.0
-  0
-LINE
-  5
 36
 330
 17
@@ -2231,15 +2227,15 @@ CUT
 100
 AcDbLine
  10
-5.0
- 20
 0.0
+ 20
+71.0
  30
 0.0
  11
-71.0
- 21
 0.0
+ 21
+5.0
  31
 0.0
   0
@@ -2255,6 +2251,30 @@ CUT
 100
 AcDbLine
  10
+5.0
+ 20
+0.0
+ 30
+0.0
+ 11
+71.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+38
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbLine
+ 10
 71.0
  20
 76.0
@@ -2269,7 +2289,7 @@ AcDbLine
   0
 LINE
   5
-38
+39
 330
 17
 100
@@ -3281,7 +3301,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-3C
+3D
   0
 DICTIONARYVAR
   5
@@ -3297,7 +3317,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-3C
+3D
 330
 2D
 100

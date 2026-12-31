@@ -1,9 +1,9 @@
 """Drives the position program over whole trips or against planted faults, and counts how they end. SIMULATION ONLY; README.md says what for.
 
-    python tools/position_trips/run.py --seeds 0-39 --on                      # the exam's kind of trips, the switches on
-    python tools/position_trips/run.py --attacks --on                         # 124 planted faults on pieces of 60 m
-    python tools/position_trips/run.py --wide 9000-9047 --on                  # every guess drawn over a wide range
-Without --on it is the program as it starts by default. --repo tests another checkout."""
+    python tools/position_trips/run.py --seeds 0-39                           # the exam's kind of trips
+    python tools/position_trips/run.py --attacks                              # 124 planted faults on pieces of 60 m
+    python tools/position_trips/run.py --wide 9000-9047                       # every guess drawn over a wide range
+As the program starts by default; --off is without cars_out and witnesses, and with a person called after 30 s, as before 31 December 2026. --repo tests another checkout."""
 from __future__ import annotations
 
 import argparse
@@ -38,14 +38,14 @@ def _shifted(repo: Path, told: dict, seed: int):
 
 def one(job: tuple) -> dict:
     kind, what, args = job
-    switches = drive.Switches(True, True, 90.0) if args.on else drive.Switches()
+    switches = drive.Switches(False, False, 30.0) if args.off else drive.Switches()
     told: dict = {}
     if kind == "seed":
         name, trip = f"seed {what}", cases.drawn(what)
         d = drive.Drive(trip, args.repo, args.exam, switches)
     elif kind == "wide":
         trip, told = cases.wide(what)
-        name, d = f"wide {what}", drive.Drive(trip, args.repo, args.exam, switches, car_parks=_shifted(args.repo, told, what) if args.on else None)
+        name, d = f"wide {what}", drive.Drive(trip, args.repo, args.exam, switches, car_parks=_shifted(args.repo, told, what) if switches.cars_out else None)
         right = d.gps.fix
 
         def beside(*q):
@@ -65,7 +65,7 @@ def main() -> None:
     a.add_argument("--wide", type=several)
     a.add_argument("--attacks", action="store_true")
     a.add_argument("--only", default="", help="attacks whose name holds this")
-    a.add_argument("--on", action="store_true", help="cars_out, witnesses and unsure_for:=90")
+    a.add_argument("--off", action="store_true", help="cars_out and witnesses off, unsure_for:=30")
     a.add_argument("--repo", type=Path, default=HERE)
     a.add_argument("--exam", type=Path, default=HERE / "exam", help="the trip exam's folder")
     a.add_argument("--jobs", type=int, default=os.cpu_count())
