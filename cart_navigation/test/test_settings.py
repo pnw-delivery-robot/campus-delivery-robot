@@ -1,5 +1,6 @@
 """Nav2's settings get the cart's own numbers, and allow neither reverse nor turning on the spot."""
 import math
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 import yaml
@@ -8,6 +9,7 @@ from cart_navigation.settings import POSITION_SWITCHES, UNSURE_FOR, for_the_cart
 
 PACKAGE = Path(__file__).resolve().parents[1]
 PARAMS = yaml.safe_load((PACKAGE.parent / "params/cart.yaml").read_text(encoding="utf-8"))
+TREE = ElementTree.parse(PACKAGE / "config/nav2_cart_bt.xml").getroot()
 
 
 def settings():
@@ -29,8 +31,22 @@ def test_nothing_looks_behind_the_cart_so_it_never_reverses_or_turns_on_the_spot
     assert follow["vx_min"] == 0.0 and follow["motion_model"] == "Ackermann" and follow["AckermannConstraints"]["min_turning_r"] >= .6
     assert s["behavior_server"]["ros__parameters"]["behavior_plugins"] == ["wait"]
     assert s["planner_server"]["ros__parameters"]["GridBased"]["motion_model_for_search"] == "DUBIN"
-    tree = (PACKAGE / "config/nav2_cart_bt.xml").read_text(encoding="utf-8").split("-->")[1]
-    assert "BackUp" not in tree and "Spin" not in tree
+    assert not {"BackUp", "Spin", "DriveOnHeading"} & {node.tag for node in TREE.iter()}
+
+
+def test_one_failed_look_for_a_way_does_not_stop_the_cart_but_the_last_way_must_be_fresh_free_and_end_at_the_goal():
+    """Until 1 January one failed look dropped the way and the cart stood 4 s, 6 times a trip"""
+    new, last = TREE.find(".//PipelineSequence/RateController/Fallback")
+    assert [n.tag for n in new] == ["ComputePathToPose", "Script"] and new[1].get("code") == "path := new_path"
+    assert new[0].get("path") == "{new_path}"                                                           # a failed look empties its own path, not the last one
+    assert [n.tag for n in last] == ["Inverter", "GetPoseFromPath", "ArePosesNear", "TruncatePathLocal", "IsPathValid"]
+    timer, end, near, cut, free = last[0][0], *last[1:]
+    assert timer.tag == "PathExpiringTimer" and float(timer.get("seconds")) <= 2.0 and timer.get("path") == end.get("path") == cut.get("input_path") == "{path}"
+    assert end.get("index") == "-1" and end.get("pose") == near.get("ref_pose") and near.get("target_pose") == "{goal}"            # else "arrived" at an old goal
+    assert float(near.get("tolerance")) <= .1
+    assert free.get("path") == cut.get("output_path") and float(cut.get("distance_forward")) >= 4.0
+    first = TREE.find(".//RecoveryNode/Sequence")[0]
+    assert first.tag == "ComputePathToPose" and first.get("path") == "{path}"                           # after a wait a new way has to be found before the cart drives
 
 
 def test_what_nav2_asks_for_goes_through_the_mux():
