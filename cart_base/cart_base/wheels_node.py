@@ -197,9 +197,9 @@ def main():
             node.wheels.stop() if _ % 2 == 0 else node.wheels.between()
             time.sleep(0.025)
         node.wheels.port.close()
-        node.wheels.memory.wait()
         if node.wheels.loop:
             node.wheels.loop.board.close()
+        node.wheels.memory.wait()                       # last: a card that hangs must not keep the relay's pin
 
 
 if __name__ == "__main__":

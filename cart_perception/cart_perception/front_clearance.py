@@ -53,7 +53,7 @@ class FrontClearance(Node):
         off = {f.name: f.offset for f in m.fields}
         xyz = sweep3d.cloud_xyz(bytes(m.data), m.point_step, (off["x"], off["y"], off["z"]), m.width * m.height)
         if self.repeats.old(xyz.tobytes()):             # not a new picture: the lidar counts as silent. One message that came twice does no harm
-            self.spub.publish(String(data=f"the same picture again, not counted. returns={len(xyz)}"))
+            self.spub.publish(String(data=f"repeated returns={len(xyz)}"))
             return
         pts = sweep3d.to_base(xyz, list(g("mount")))
         def sweep(margin):
