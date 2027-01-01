@@ -15,7 +15,18 @@ def outline(x_min: float, x_max: float, half: float) -> str:
     return str([[x_max, half], [x_max, -half], [x_min, -half], [x_min, half]])
 
 
-def for_the_cart(nav2: dict, params: dict, tree: str) -> dict:
+def hear_the_edges(nav2: dict) -> None:
+    """Both costmaps take the walls of edge_guide.py for things. A wall that is no longer sent goes when the lidar next sees the ground there, so in
+    somebody's shadow it stays until they leave. Silence stops the cart, as with the clouds: Nav2 would keep the last walls."""
+    for name in ("local_costmap", "global_costmap"):
+        layer = nav2[name][name]["ros__parameters"]["cloud_layer"]
+        layer["observation_sources"] += " edges"
+        layer["edges"] = {"topic": "/nav/edges", "data_type": "PointCloud2", "sensor_frame": "base_link", "expected_update_rate": 2.0,
+                          "min_obstacle_height": 0.08, "max_obstacle_height": 1.0, "marking": True, "clearing": False,
+                          "obstacle_max_range": 6.0, "obstacle_min_range": 0.0}
+
+
+def for_the_cart(nav2: dict, params: dict, tree: str, slab_edges: bool = False) -> dict:
     """nav2: config/nav2_cart.yaml as read (changed in place and returned); tree: where nav2_cart_bt.xml is installed"""
     foot = params["footprint"]
     x_min, x_max, half = foot["x_min"], foot["x_max"], foot["half_width"]
@@ -25,4 +36,6 @@ def for_the_cart(nav2: dict, params: dict, tree: str) -> dict:
     nav2["global_costmap"]["global_costmap"][ros]["footprint"] = outline(x_min, x_max, half + MARGIN)
     nav2["collision_monitor"][ros]["Approach"]["points"] = outline(x_min - TOUCH, x_max + TOUCH, half + TOUCH)
     nav2["bt_navigator"][ros]["default_nav_to_pose_bt_xml"] = tree
+    if slab_edges:
+        hear_the_edges(nav2)
     return nav2

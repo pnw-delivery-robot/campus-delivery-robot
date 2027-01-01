@@ -23,6 +23,7 @@ setup(
     entry_points={"console_scripts": [
         "cart_position = cart_navigation.position_node:main",
         "ground_points = cart_navigation.ground_points:main",
+        "edge_guide = cart_navigation.edge_guide:main",
         "route_feed = cart_navigation.route_feed:main",
         "route_sender = cart_navigation.route_sender:main",
         "walk_maps = cart_navigation.walk_maps:main",

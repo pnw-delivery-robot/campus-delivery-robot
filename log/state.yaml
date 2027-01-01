@@ -74,6 +74,7 @@ known_issues:
   - braking_at_2p2_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified
   - one_caster_at_a_lip_stops_the_cart   # simulation only: 20 mm needs 0.5 m/s, 25 mm 0.6, 30 mm 0.85; no wheel or torque change helps; issue #25
+  - slab_edges_ended_23_of_100_exam_trips   # 30 Dec: steering round them is built and rests, off by default (slab_edges:=true), simulation only: worth about 5 of 100 trips at most; docs/reports/2026-12-30-slab-edges/; never tried with a real L2 or on a Pi
   - nothing_looks_behind_the_cart
   - perception_position_error_0p15_m_on_new_cart   # simulation, cause not established (false tracks: ground on ramps, labelled)
   - motor_shaft_strength_over_bumps_unknown   # goBILDA publishes no steel and no sideways load; hand estimate, docs/reports/2026-12-24-motor-5204/; BLOCKERS

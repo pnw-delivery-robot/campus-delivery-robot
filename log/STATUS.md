@@ -61,6 +61,7 @@ nothing about Unity.
 - **A hard push by a person tips the cart:** a steady 60 to 85 N sideways at the box's rim on paper, whatever the drawing does inside our limits. Bumps, gusts and nudges did not, in 1,500 simulated trips ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
 - **Slab edges over 20 mm stop it, over 15 mm from a stand** (simulation, same study); bigger casters would not help. Nobody has measured the edges on the route.
 - One caster meeting a lip alone can stop a slow cart: 20 mm needs 0.5 m/s (Gazebo; Unity disagrees when slow).
+- Edges between slabs ended 23 of the trip exam's 100 trips. Steering round them is built and switched off, simulation only ([report](../docs/reports/2026-12-30-slab-edges/README.md)).
 - Until the 3D LiDAR is bought and checked, the cart would drive under a bench seat. No sensor looks behind the cart until the two ultrasonic ones are on it: it backs into whoever steps in there.
 - The full list is in [state.yaml](state.yaml).
 
