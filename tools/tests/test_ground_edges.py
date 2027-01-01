@@ -158,3 +158,17 @@ def test_a_misspelt_opening_stops_the_build(tmp_path, wrong):
     (tmp_path / "worlds_src" / "pnw_hammond_building_details.yaml").write_text("buildings:\n  Gyte:\n    " + wrong + "\n")
     with pytest.raises(SystemExit):
         collect_beside("sunken", tmp_path)
+
+
+def test_the_ground_is_drawn_up_to_an_openings_wall():
+    pit = box(0, 0, 10, 3)
+    strip, kerb = box(0, -0.01, 10, 0), box(10.09, -0.4, 12, 3)
+    got = ground.ground_to_the_walls(shapely.union_all([strip, kerb, box(0, 3, 12, 6)]), pit)
+    assert not got.contains(shapely.Point(5, -0.005)), "the strip before the wall is the street's"
+    assert got.contains(shapely.Point(10.05, 1.0)), "the notch beside the wall is filled"
+    assert got.contains(shapely.Point(11, 5)) and not got.contains(shapely.Point(10.05, -0.3))
+
+
+def test_neighbouring_corners_share_one_height_but_a_step_stays():
+    P = np.array([[1, 1, 0.1000], [1, 1, 0.1002], [1, 1, 0.15], [2, 1, 0.1001]])
+    assert np.allclose(ground.weld_heights(P)[:, 2], [0.1001, 0.1001, 0.15, 0.1001])

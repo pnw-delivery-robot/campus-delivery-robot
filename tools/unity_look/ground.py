@@ -342,11 +342,12 @@ def walk_segments(inp: Inputs):
 
 
 def kerb_lines(inp: Inputs, R, RAMPS, ramps, pits):
-    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and how wide the kerb's top is at both ends; none in `pits`."""
+    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and how wide the kerb's top is at both ends; none in `pits`.
+    Last the `lips`, where a ramp all but reaches the walk: most are flush there and their face is hidden under the ramp."""
     # curb faces: the raised ground's outline wherever a face shows (against a car surface, or beside a ramp
     # below its top), not along the edge of the generated ground
     inner = box(BOX[0] + 1e-3, BOX[1] + 1e-3, BOX[2] - 1e-3, BOX[3] - 1e-3)
-    lines = shapely.intersection(R.boundary, shapely.difference(inner, pits))
+    lines = shapely.intersection(R.boundary, shapely.difference(inner, pits.buffer(2e-4)))   # (along an opening its own wall shows)
     segs = []
     for ln in shapely.get_parts(shapely.line_merge(lines) if lines.geom_type != "LineString" else lines):
         c = np.asarray(ln.coords)
@@ -371,17 +372,18 @@ def kerb_lines(inp: Inputs, R, RAMPS, ramps, pits):
     out_pt = mid + nrm * 0.05
     rz = ramp_height_at(ramps, out_pt, inp.curb)                 # height of a ramp just outside, nan if none
     visible = ~(np.isfinite(rz) & (rz > inp.curb - 0.01))
+    lip = ~visible & (rz < inp.curb - 0.001)                     # no kerb any more, but where the ramp is up to 10 mm lower still, open it is a slit one sees through
     # beside a ramp the kerb's top narrows with its face and is gone where the face is: at full width it ended bluntly on the walk
     face = [inp.curb - np.nan_to_num(ramp_height_at(ramps, segs[:, k:k + 2] + nrm * 0.05, inp.curb)) for k in (0, 2)]
     wide = np.stack([np.clip((f - KERB_FADES) / (KERB_NARROWS - KERB_FADES), 0, 1) * CURB_TOP_W for f in face], 1)
     kind = np.where(wide.min(1) >= CURB_TOP_W, -1, np.where(wide.max(1) <= 0, -2, np.arange(len(wide))))
     # neighbouring pieces of one line that turned out alike are one piece again: the same shape with far fewer triangles
-    first = np.flatnonzero(np.r_[True, (of[1:] != of[:-1]) | (visible[1:] != visible[:-1]) | (kind[1:] != kind[:-1])])
+    first = np.flatnonzero(np.r_[True, (of[1:] != of[:-1]) | (visible[1:] != visible[:-1]) | (lip[1:] != lip[:-1]) | (kind[1:] != kind[:-1])])
     segs = np.c_[segs[first, :2], segs[np.r_[first[1:], len(segs)] - 1, 2:]]
-    visible, wide, nrm, L = visible[first], wide[first], nrm[first], np.add.reduceat(L, first)
-    faces, face_n, wide = segs[visible], nrm[visible], wide[visible]
-    log(f"curb faces: {len(faces)} segments, {L[visible].sum():.0f} m (dropped {np.sum(~visible)} at ramp tops)")
-    return faces, face_n, wide
+    visible, lip, wide, nrm, L = visible[first], lip[first], wide[first], nrm[first], np.add.reduceat(L, first)
+    faces, face_n, wide, lips = segs[visible], nrm[visible], wide[visible], segs[lip]
+    log(f"curb faces: {len(faces)} segments, {L[visible].sum():.0f} m ({np.sum(~visible)} more at ramp tops, {len(lips)} of them only as a lip)")
+    return faces, face_n, wide, lips
 
 
 def kerb_tops(R, faces, face_n, wide):
@@ -404,6 +406,32 @@ def pads_to_the_kerb(car, pads):
     return clean(shapely.union_all([pads, *slivers]), 0.05)
 
 
+def ground_to_the_walls(R, pits):
+    """The raised ground `R` drawn up to the openings in the ground `pits`: a notch under 0.12 m wide between a kerb and an opening's
+    wall is filled, and a strip under 2 cm along the wall is taken off, so that the asphalt reaches the wall (1 Jan 2027: Gyte's ramp)."""
+    if pits.is_empty:
+        return R
+    near, both = pits.buffer(0.15, join_style="mitre"), shapely.union(R, pits)
+    filled = shapely.intersection(both.buffer(0.06, join_style="mitre").buffer(-0.06, join_style="mitre"), near)
+    R = shapely.union(R, shapely.difference(filled, pits))
+    beside = shapely.difference(R, pits)
+    strips = shapely.difference(beside, beside.buffer(-0.01, join_style="mitre").buffer(0.0101, join_style="mitre"))
+    return clean(shapely.difference(R, shapely.intersection(strips, pits.buffer(0.021, join_style="mitre"))), 1e-4)
+
+
+def weld_heights(P, apart=1e-3):
+    """Corners `P` (n, 3) at one place whose heights differ by less than `apart` get one height, their mean: each triangle of a ramp
+    reads its own a little inside itself, and up to 0.35 mm between neighbours showed as white dots."""
+    _, at = np.unique(np.round(P[:, :2], 4), axis=0, return_inverse=True)
+    at = at.ravel()
+    order = np.lexsort((P[:, 2], at))
+    z, k = P[order, 2], at[order]
+    group = np.cumsum(np.r_[True, (k[1:] != k[:-1]) | (np.diff(z) > apart)]) - 1
+    out = P.copy()
+    out[order, 2] = (np.bincount(group, z) / np.bincount(group))[group]
+    return out
+
+
 def drawn_lawns(inp: Inputs, pav):
     """The pavement `pav`, but inside each of `ground.drawn_lawns` exactly what its lawn outline leaves: for a curve that the
     surface maps' 0.17 m pixels, or the seam between the two maps, turn into steps."""
@@ -424,6 +452,8 @@ def build_regions(inp: Inputs):
     t0 = time.time()
     R0 = raised_region(inp)
     R = clean(R0.simplify(SIMPLIFY, preserve_topology=True), 1e-4) if SIMPLIFY else R0
+    pits = sunken_areas(inp.manifest["buildings"])              # openings in the ground against a building: no ground at all
+    R = ground_to_the_walls(R, pits)
     log(f"raised ground: {R.area:.0f} m2, outline points {shapely.get_num_coordinates(R0)} -> {shapely.get_num_coordinates(R)}")
     BOXG = box(*BOX)
     ramps = ramp_geoms(inp)
@@ -439,9 +469,7 @@ def build_regions(inp: Inputs):
     CAR = clean(shapely.difference(BOXG, shapely.union(R, RAMPS)), 1e-4)
     log(f"ramps {len(ramps)}: {RAMPS.area:.1f} m2; car surfaces {CAR.area:.0f} m2")
 
-    # openings in the ground against a building (window wells, a stair down to a basement door): no ground at all
-    pits = sunken_areas(inp.manifest["buildings"])
-    faces, face_n, wide = kerb_lines(inp, R, RAMPS, ramps, pits)
+    faces, face_n, wide, lips = kerb_lines(inp, R, RAMPS, ramps, pits)
     FL = MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces])
     CHAMF, CURB_TOP = (shapely.difference(g, pits) for g in kerb_tops(R, faces, face_n, wide))
     BAND = shapely.union(CURB_TOP, CHAMF)
@@ -526,7 +554,7 @@ def build_regions(inp: Inputs):
     PARK = shapely.union_all([shapely.make_valid(Polygon(p)) for p in inp.osm["parking"]])
     log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
     return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "LOWL": LOWL, "PARK": PARK,
-            "faces": faces, "face_n": face_n, "bare": wide.max(1) <= 0, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
+            "faces": faces, "face_n": face_n, "lips": lips, "bare": wide.max(1) <= 0, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
             "WALK_ALL": WALK_ALL, "LAWN": LAWN, "SLABS": SLABS, "OPEN_SLAB": OPEN_SLAB}
 
 
@@ -569,6 +597,10 @@ class Part:
         if any(c is not None for c in self.C):
             C = np.concatenate([c if c is not None else np.ones((len(p), 4)) for c, p in zip(self.C, self.P)])
         return P, N, UV, C
+
+    def weld(self):
+        """One height where corners of neighbouring triangles all but meet (`weld_heights`)."""
+        self.P = np.split(weld_heights(np.concatenate(self.P)), np.cumsum([len(p) for p in self.P])[:-1])
 
     def __len__(self):
         return sum(len(p) for p in self.P) // 3
@@ -2061,7 +2093,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
              + ([(rings, M["ring"])] if len(rings) else []) + ([(courts, M["court"])] if len(courts) else []))
 
     # curb ramps and warning strips
-    ramps, strips, grades = Part(), Part(), Part()
+    ramps, domes, grades = Part(), Part(), Part()
     rshapes = [shapely.union(rp["quad"], rp["landing"]) for rp in reg["ramps"]]
     rtree = shapely.STRtree(rshapes)
 
@@ -2101,12 +2133,14 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
             continue
         surf_t, strip_t = tri(rp["surface"]), tri(rp["strip_v"])
         ramps.add(*flat(surf_t, zr, planar_uv(tile["walk"], ang, (bx, by)), normals="faces", nudge=1e-3))
-        strips.add(*flat(strip_t, lambda e, n: zr(e, n, STRIP_LIFT), planar_uv(tile["domes"], ang, (bx, by)), normals="faces",
+        domes.add(*flat(strip_t, lambda e, n: zr(e, n, STRIP_LIFT), planar_uv(tile["domes"], ang, (bx, by)), normals="faces",
                          nudge=1e-3))
     if n_overlap:
         notes.append(f"{n_overlap} curb ramps overlap another; there the surface follows the higher of the two, as the collision does")
+    ramps.weld()
+    domes.weld()
     add_node("ground_ramps", "curb_ramp", "walk", [(ramps, M["walk"])])
-    add_node("ground_warning_domes", "warning_strip", "walk", [(strips, M["domes"])])
+    add_node("ground_warning_domes", "warning_strip", "walk", [(domes, M["domes"])])
     n_grades = sum(1 for rp in reg["ramps"] if rp["grade"])
     n_flares = sum(1 for rp in reg["ramps"] if rp["kind"] == "flare")
     if n_grades:
@@ -2161,6 +2195,8 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         pick = ~on_y & (reg["bare"] == bare)
         if pick.any():
             cb.add(*curb_faces(reg["faces"][pick], reg["R"], curb - (0 if bare else CHAMFER), tile["curb"]))
+    if len(reg["lips"]):
+        cb.add(*curb_faces(reg["lips"], reg["R"], curb, tile["curb"]))
     under, metres = ramp_faces(reg, curb, tile["curb"])
     cb.add(*under)
     notes.append(f"faces under the free edges of curb ramps, flared sides and slopes, down to the street: {metres:.0f} m")
