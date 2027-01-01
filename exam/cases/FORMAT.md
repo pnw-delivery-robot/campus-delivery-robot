@@ -7,6 +7,7 @@ the campus walk that brings measured numbers. The exam's own rules are in `../PA
 
 - `forced_v1.json`: the few cases of the exam's author. Frozen.
 - `attacker_v1.json`: the attacker's. A changed list is a new file, `attacker_v2.json`; an old one is never edited, so old results stay comparable.
+  It needs the attacker's own world: `bash exam/attacks/run.sh`, see `../attacks/README.md`.
 - Cases never count in the failures per 100. Those come from drawn trips only. Each case has its own line in the report.
 
 Run a list: `bash exam/run.sh --cases exam/cases/attacker_v1.json --out ~/exam-runs/attacks`
@@ -51,8 +52,8 @@ moment the route is given. `way` 1 is towards Calumet Hall for a walker and from
   `groups: [{"s", "number", "side_m", "waits_s"}]` (they step aside `waits_s` after the bumper comes within 6 m), `beside`: `{"side", "ahead_m", "room_m"}`
 - `cars`: `seed`, `changed` (share of parking stalls that differ from the map)
 
-Snow, leaves on the ground, dogs as a shape of their own, a wrong saved map and moving bicycles are not in the exam yet. A case that needs one
-says so in `words` and brings the code for it, in a change of its own, with `FROZEN.json` made again under a new exam version.
+Snow, leaves on the ground, dogs as a shape of their own, a wrong saved map and sensors that lie are not in the exam. They are in the attacker's world beside it
+(`../attacks/`), which has one more field for them, `attack`. Moving bicycles are in neither. To put one of these into the exam itself is a new exam version.
 
 ## What a survey replaces
 
