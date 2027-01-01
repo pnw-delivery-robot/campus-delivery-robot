@@ -117,7 +117,7 @@ class StopLoop:
     def __init__(self, board, heartbeat: Heartbeat | None = None):
         self.board, self.heartbeat = board, heartbeat or Heartbeat()
         self.coils, self.alarm = CoilWatch(WITHOUT_DRIVERS), ""
-        self.stopped, self.volts, self.amps, self.coils_now = Last(), Last(), (Last(), Last()), (None, None)
+        self.stopped, self.volts, self.battery, self.amps, self.coils_now = Last(), Last(), Last(), (Last(), Last()), (None, None)
         self.running_since, self.at, self.why, self.changed = None, None, "", -math.inf
         self.test, self.clamped, self.switched_at = False, False, -math.inf            # test: the brake test wants both brakes clamped
 
@@ -128,7 +128,7 @@ class StopLoop:
     def tick(self, t: float, s, allowed: bool = True) -> None:
         """s: the State of the driver's tick just before. allowed: False keeps the circuit open"""
         self.coils_now = amps = tuple(last(a) for last, a in zip(self.amps, self.board.coils()))
-        seen = Seen(*self.board.read(), self.volts(s.volts), self.stopped(s.stopped), amps)
+        seen = Seen(*self.board.read(), self.volts(s.volts), self.stopped(s.stopped), amps, self.battery(s.battery))
         self.alarm = self.alarm or self._brakes(t, amps)
         ok = allowed and s.beat_ok and not self.alarm
         self.why = "" if ok else self.alarm or (s.fault or "no good answer from the motor board" if allowed else "drive is false")
@@ -170,8 +170,11 @@ class StopLoop:
 
     def words(self) -> str:
         h = self.heartbeat
+        last = f". Before that: {h.last}" if h.last else ""
         if h.state == "fault":
-            return f"stop circuit: {h.reason}. A person looks, then calls /wheels/reset"
+            return f"stop circuit: {h.reason}. A person looks, then calls /wheels/reset{last}"
+        if h.waits:
+            return "stop circuit open, but a brake coil still has current: S5 held or stuck, or both K9 and K11, or its sensor is silent" + last
         if h.state == "loop open":
-            return "stop circuit open: " + (self.why or "red button, radio stop, battery, or a relay")
-        return "stop circuit closed" if self.running else "press the green button" if h.state == "press green" else "testing the stop circuit"
+            return "stop circuit open: " + (self.why or "red button, radio stop, battery, or a relay") + last
+        return "stop circuit closed" if self.running else f"press the green button (K8 let go in {h.let_go:.2f} s){last}" if h.state == "press green" else "testing the stop circuit"

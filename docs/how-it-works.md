@@ -4,7 +4,7 @@
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
 The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
-newest drawing, redrawn on 30 and 31 December to cost $3,407 of the $3,500 we may spend. It is not ready to build.
+newest drawing, redrawn on 30 and 31 December to cost $3,380 of the $3,500 we may spend. It is not ready to build.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 
@@ -30,11 +30,11 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | 3. Know where it is | What the 3D lidar sees is laid onto a saved map; GPS with corrections, wheel turns and a motion sensor help | Simulated, with everything made up: within half a metre in 45 of 47 runs. **On the real cart this is the biggest missing piece.** Older simulated drives were told their true position | [where the cart is](../cart_navigation/README.md#where-the-cart-is), [the gaps](roadmap.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route and round what stands on it. With no way round, the cart calls a person | Simulated, with a made-up cart and lidar and a position that is nearly right. In Unity a simple path follower does it | [steering](../cart_navigation/README.md), [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs. A camera may come later: the first cart has none | Simulated in the old simulator, Gazebo. Not in Unity | [perception](../cart_perception/README.md) |
-| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
+| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs, and nobody can drive it onto something that it has seen | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
 | 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Calculated: our program `wheels` drives a pretend motor controller and reports how far the wheels went. It obeys no driving command unless a person starts it that way. On a bench without the stop circuit the motors are live even so | [the software](cart-explained.md#the-software-on-the-cart) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
 
-A person walks beside the cart the whole time, with a hand near the stop.
+One person walks with the cart the whole time, behind on the left with a hand near the stop, never ahead of the wheels. Everyone else keeps 1.5 m away.
 
 ## Who is in charge of the wheels
 
@@ -70,7 +70,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 - **Rerouting is not AI.** Andre's method averages how long each stretch of walk took before, per 15 minutes of the day, and compares
   routes with that.
 - **The AI is for a stuck cart.** It chooses between waiting, going round, taking another route or calling the person. It never reverses
-  the cart: the two sensors that look behind it are only drawn. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
+  the cart: the two sensors that look behind it are drawn and programmed, not bought. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
   and nothing in this repo does it yet.
 - **Not measured on a real Pi 5: whether it is fast enough** for everything together. On a cloud computer slowed to its likely speed, a recorded trip played back kept every limit and used 1.6 GB, so 4 GB is
   probably enough. The real sensors' drivers were not in it, and the slowdown may be too kind. At the slow end of the estimate the stops were still in time, but the processor was over our limit ([record](ideas/2026-12-30-pi5-load.md)). The old way out was to move Nav2's
@@ -84,7 +84,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | The AI computer | The cart keeps driving on its LiDAR and curb sensors, and can still change its route | Driving: simulated in Gazebo. Changing the route: idea |
 | A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held. **Two exceptions today:** a silent GPS, because the LiDAR and wheels carry on; and wheel readings that never came at all, until that check (`require_odom`) is switched on | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Only with a pretend controller.** Our program sets the controller's timeout and checks it. It also holds the brakes open with a pulse 40 times a second, so a program that hangs lets them close ([cart_base](../cart_base/README.md)) |
-| Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and next to nothing to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
+| Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and about 1 % to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
 | The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper, and in code with a pretend cart.** A broken wire to the motor controller, or of one wheel sensor at driving speed, closes the brakes: the cart moves 0.4 m at most and turns up to 30 degrees. **A wheel sensor that loses part of its counts is worse:** with a third missing the cart went up to 5 m, and a fifth or less is not noticed. A runaway motor that is noticed in time still moves the cart 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp; 6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first (simulated). Everyone keeps 1.5 m away, which does not cover that worst case |
 | Another program starts, crashes, or a laptop looks in over weak Wi-Fi | Nothing: the safety monitor goes on sending | Fixed on 30 December, simulated: before, it could fall silent for up to 2 s, or for as long as the laptop's radio was jammed. The cart's programs talk only inside the Pi now, so a laptop looks in through `ssh` ([why](../cart_perception/README.md)) |
 | One brake does not hold | Before the cart drives itself it tests each brake standing, about 15 s, and refuses Start when one doesn't hold ([how](../cart_base/README.md#the-brake-test-before-a-trip)). On the way nobody notices. Whoever drives by hand has to start the test, or check both brakes, by hand | Tried on a pretend cart only: it can't yet say how strong the real brake is. One brake alone does not hold the loaded cart on a steep ramp: with one dead, nobody drives |

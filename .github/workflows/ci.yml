@@ -94,6 +94,8 @@ jobs:
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
       - name: Programs for the real cart's sensors, with pretend devices
         run: cd cart_sensors && python -m pytest -q test
+      - name: A cart that has seen a thing or an edge does not drive onto it, whoever drives (simulation, 104 drives)
+        run: python tests/drive_onto/drive_onto.py --check
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki, and no step here can hide a failure
@@ -170,7 +172,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if grep -qE '^(cart_[a-z_]+/|tools/(wasd_teleop|late_keys)\.py$|tests/(pretend|teleop|ros|route|by_hand_only|wheels_node|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
+          if grep -qE '^(cart_[a-z_]+/|exam/|tools/(wasd_teleop|late_keys)\.py$|tests/(pretend|teleop|ros|route|by_hand_only|wheels_node|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -185,6 +187,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/ros_programs_import_check.py
+      - name: The trip exam is as it was frozen, and its world, referee and count do what they say (no trip is driven here)
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: pip install pytest-xdist==3.9.0 && python -m pytest -q -n auto exam/tests
       - name: Gamepad over keyboard over autonomy
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
@@ -209,6 +215,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/brake_test_check.py
+      - name: The ultrasonic sensors behind, with pretend sensors, and one that says nothing is not taken for a free way
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: source install/setup.bash && python tests/near_node_check.py
       - name: The cart gets its route, waits for Start, and stays out of the stretches a person drives
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

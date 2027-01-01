@@ -144,6 +144,11 @@ The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/w
 
 **Rules for whoever changes it:** the pulse comes from the loop that sends the motor commands, never from hardware PWM or a thread. An alarm of `RollWatch`, once it is connected, must also sound a horn: by then there is nothing left to cut. Take all times from `time.monotonic()`. If `tick()` raises, do not pulse: never reuse the last answer. `reset()` only when a person asks, never in a loop: it clears a wheel fault, `start()` does not.
 
+**Green opens the brakes, and nothing drives.** A dead K5 or K7, or a blown F2, does that: on a ramp the cart rolls until somebody presses stop. Since 31 December the pulses end when
+the brake coils have current for 0.5 s and the RoboClaw still says "stopped", and when the motors' supply lies more than 1.5 V under the battery, or under 10 V, for 0.2 s. The brakes clamp, the
+circuit tests itself again, and the screen keeps the reason until a green works. Loaded, down 1:12, in the pretend cart: 0.13 m at most in 40 trials, before the change it did not stop in 30 s. Pushing by hand with S5
+looks the same to the Pi: it waits until S5 is let go and asks for no reset, unless S5 is pressed more than three times while the circuit tests itself. A RoboClaw that does not tell its own supply voltage does not start. **Not covered here:** both motors hanging loose (K12): only the driver's own rule for a rolling wheel sees that, after about 0.3 m.
+
 ## A motor runs away: is it stopped in time?
 
 **By logic yes, in time only on a clear path.** Simulation and hand sums.

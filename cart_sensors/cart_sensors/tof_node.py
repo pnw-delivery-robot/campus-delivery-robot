@@ -33,7 +33,7 @@ from cart_sensors.tof_core import OWN, Door, Flat, Mount, Pair, Rules, Side, exp
 from cart_sensors.vl53l1x import ACROSS, FARTHEST, ZONES
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-PINS = {"left": 25, "right": 12}                       # GPIO numbers of the reset wires in the wiring files of 30 December: the Pi's pins 22 and 32
+PINS = {"left": 25, "right": 18}                       # GPIO numbers of the reset wires in the wire list of 31 December: the Pi's pins 22 and 12
 AGAIN = 1.0                                            # s between two tries to open the bus and the pins
 NO_WORD = 0.3                                          # s after which "ok" is no longer true
 OLD = 0.2                                              # s

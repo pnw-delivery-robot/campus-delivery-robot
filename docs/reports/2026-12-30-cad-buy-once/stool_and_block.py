@@ -24,12 +24,12 @@ def stool(push, high=0.105):
     per_screw = fore / 0.009 / 2
     side = push * high / 0.076                                # sideways: one screw is pulled, the other pressed
     slip = 2 * CLAMP * MU / push
-    return per_screw, side, push * (high - 0.012) / neck() / ASA, slip
+    return per_screw, side, push * (high - 0.010) / neck() / ASA, slip
 
 
 def rocking(high=0.105, mass=0.18):
-    """How far the scan plane turns under 1 g forwards, in degrees: the foot bends over the 10 mm between body and screws, the body is taken as stiff."""
-    moment, inertia = mass * 9.81 * high, 0.050 * 0.012**3 / 12
+    """How far the scan plane turns under 1 g forwards, in degrees: the foot, 10 mm thick since 31 Dec (12 before), bends over the 10 mm between body and screws, the body is taken as stiff."""
+    moment, inertia = mass * 9.81 * high, 0.050 * 0.010**3 / 12
     return 57.3 * moment * 0.010 / (ASA_E * inertia)
 
 

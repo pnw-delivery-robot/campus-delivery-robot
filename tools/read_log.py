@@ -25,7 +25,8 @@ HELD = {"clock-stopped": "the cart's computer clock (ROS time) stood still",
         "drop-off": "a drop in the ground ahead (curb, stairs), seen by the",
         "obstacle": "something in the way",
         "walking-in": "someone or something was about to cross the cart's path",
-        "too-close-to-turn": "turning that way would swing the cart into something close; straight on or the other way is free"}
+        "too-close-to-turn": "turning that way would swing the cart into something close; straight on or the other way is free",
+        "too-close-behind": "backing on would touch something behind the cart that it sees, or has seen on its way; forward is free"}
 SENSORS = {"2d-lidar": "the 2D LiDAR", "3d-lidar": "the 3D LiDAR", "curb-left": "the left curb sensor", "curb-right": "the right curb sensor",
            "odom": "the wheel sensors"}
 # /drive/mode, from hand.py
@@ -156,7 +157,8 @@ class Story:
                 out += " " + " and ".join(str(SENSORS.get(w, w)) for w in what.split(","))
             elif code == "drop-off":
                 sides = [s for s in ("left", "right") if getattr(self.msg.get(f"/perception/drop_{s}"), "data", False)]
-                out += f" {' and '.join(sides) or 'left or right'} curb sensor"
+                by = "3D LiDAR beside the cart" if not sides and ":edge" in fields.get("round", "") else f"{' and '.join(sides) or 'left or right'} curb sensor"
+                out += " " + by
             elif code == "obstacle":
                 near = fields.get("clear3d_m" if fields.get("by") == "3d" else "clear_m", "?").split("(")[0]
                 out += f" about {near} m ahead ({fields.get('by', '?').upper()} LiDAR); the cart keeps {fields.get('stop_m', '?')} m"
