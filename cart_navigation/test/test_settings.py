@@ -1,4 +1,5 @@
 """Nav2's settings get the cart's own numbers, and allow neither reverse nor turning on the spot."""
+import math
 from pathlib import Path
 
 import yaml
@@ -41,6 +42,15 @@ def test_faults_found_in_long_drives_stay_fixed():
     assert s["global_costmap"]["global_costmap"]["ros__parameters"]["always_send_full_costmap"]        # else 1 start in 5 waited for a map sent once
     planned = s["planner_server"]["ros__parameters"]["GridBased"]["minimum_turning_radius"]
     assert planned > s["controller_server"]["ros__parameters"]["FollowPath"]["AckermannConstraints"]["min_turning_r"]        # room to steer in a U-turn
+
+
+def test_the_controller_keeps_away_from_things_but_less_than_the_planner():
+    s = settings()
+    local, wide = (s[name][name]["ros__parameters"] for name in ("local_costmap", "global_costmap"))
+    pad, half = local["footprint_padding"], PARAMS["footprint"]["half_width"]
+    assert half + .08 < half + pad < yaml.safe_load(wide["footprint"])[0][1]                       # more would close gaps that the planner takes
+    farthest = max(math.hypot(abs(x) + pad, abs(y) + pad) for x, y in yaml.safe_load(local["footprint"]))
+    assert local["inflation_layer"]["inflation_radius"] > farthest                                  # else Nav2 misses contacts of a corner
 
 
 def test_the_cart_keeps_its_place_as_jih_switched_it_on():

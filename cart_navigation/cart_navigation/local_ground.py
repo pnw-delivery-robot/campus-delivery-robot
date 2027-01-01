@@ -3,7 +3,7 @@
 In: one turn of the 3D lidar in base_link (x forward, y left, z up from the plane the wheels stand on). The ground is followed
 outward from the cart in rings of 0.15 m cells: a cell is ground if its low points sit within a ramp's slope of the ground
 already known next to it. What stands over that ground is a thing; a patch of ground 5 cm or more under it is a drop, and a
-patch 5 cm or more over it is a step.
+patch 5 cm or more over it is a step. Except where the ground simply rises or falls from under the wheels: see _slopes().
 Out: points (x, y, height over ground) for Nav2's obstacle layer, where "z over 0.08 m" then really means a thing.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ NZ = 7                                                 # height cells over the g
 SOLID = 0.003                                          # m2 of something solid that must be there: 6 x 5 cm seen square on
 THING, TOO_HIGH = 0.08, 1.0                            # m over the ground: lower is ground, higher passes over the cart
 STEP = 0.05                                            # m: a drop or a step is passed on from here
+FOOT, LINE, FIRST = 0.06, 0.015, 6                     # a slope from under the wheels is told from 6 % on, if the first 6 cells (0.9 m) lie on it to 1.5 cm: a step or a hump does not
 MARK = 0.50                                            # m: ... as a thing this high, so that the planner goes round it
 
 
@@ -40,6 +41,7 @@ class LocalGround:
         self.xc, self.yc = X0 + (np.arange(NX) + .5) * CELL, -Y1 + (np.arange(NY) + .5) * CELL
         i0, i1 = np.searchsorted(self.xc, body[0]), np.searchsorted(self.xc, body[1])
         j0, j1 = np.searchsorted(self.yc, -body[2]), np.searchsorted(self.yc, body[2])
+        self.ahead, self.lane = i1, slice(j0 - 2, j1 + 2)        # the first row of cells before the cart, and the columns Nav2 wants free
         i, j = np.meshgrid(np.arange(NX), np.arange(NY), indexing="ij")
         ring = np.maximum(np.maximum(i0 - i, i - i1), np.maximum(j0 - j, j - j1)).clip(0)        # 0 round the cart's outline
         self.rings = [np.nonzero(ring == k) for k in range(ring.max() + 1)]
@@ -54,16 +56,44 @@ class LocalGround:
     def run(self, p: np.ndarray) -> np.ndarray:
         """p: (n, 3) in base_link -> (m, 3): x, y and height over the ground; drops and steps as points MARK high"""
         p, key = self._in_grid(p)
-        ground, edge = self._follow_ground(*self._cells(p, key))
-        h = p[:, 2] - ground.ravel()[key]
+        low, high, top, count = self._cells(p, key)
+        ground, edge = self._follow_ground(low, high, top, count)
+        h, on_it = p[:, 2] - ground.ravel()[key], np.zeros_like(edge)
+        slopes = self._slopes(low)
+        if slopes is not None:                         # look once more, measured from the slope: all that either look finds counts, except the slope itself
+            rise = np.median(slopes[1:-1])
+            fall = rise * np.maximum(self.xc, 0)[:, None]
+            ground, more = self._follow_ground(low - fall, high - fall, top - fall, count)
+            with np.errstate(invalid="ignore"):        # cells on the line one after the other from the bumper on are the slope, and no step
+                line = np.abs(low[self.ahead:, self.lane] - np.outer(self.xc[self.ahead:], slopes)) <= LINE
+            on_it[self.ahead:, self.lane] = np.logical_and.accumulate(line) & (slopes != 0)
+            h2 = p[:, 2] - rise * np.maximum(p[:, 0], 0) - ground.ravel()[key]
+            h = np.where((h2 > h) & (h2 < TOO_HIGH), h2, h)
+            edge = edge | more
         unsure = self._unsure(p, key, h)
+        if slopes is not None:                         # only now, so that a small thing on the slope counts as many points as it did
+            off = p[:, 2] - p[:, 0] * np.pad(slopes, (self.lane.start, NY - self.lane.stop))[key % NY]
+            h, on_it = np.where(on_it.ravel()[key] & (np.abs(off) < 2 * LINE), off, h), on_it & ~more
         keep = ~unsure & (h < TOO_HIGH)
         points = np.stack([p[keep, 0], p[keep, 1], np.maximum(h[keep], -0.4)], 1)
         # an edge must have been there in 2 of the 3 turns before too: mirrors in puddles move, holes do not
         now = edge & (sum(((neighbour_sum(q.astype(int)) > 0).astype(int) for q in self.old_edges), np.zeros((NX, NY), int)) >= 2)
         self.old_edges = [*self.old_edges, edge][-3:]
-        a, b = np.nonzero(now)
+        a, b = np.nonzero(now & ~on_it)
         return np.vstack([points, np.stack([self.xc[a], self.yc[b], np.full(len(a), MARK)], 1)])
+
+    def _slopes(self, low: np.ndarray) -> np.ndarray | None:
+        """The slope that begins under the drive wheels, for each column before the cart, or None. With them at the foot of a ramp and the casters still on it, level
+        ground 0.5 m ahead lies 5 cm over the plane of the wheels. Until 31 December that was a step, and Nav2 stood before that wall for good. The slope has to be
+        there over the whole width of the cart: beside a hole the ground looks like one too"""
+        first = slice(self.ahead, self.ahead + FIRST)
+        x, z = self.xc[first], low[first, self.lane]
+        slopes = x @ z / (x @ x)                       # a line through the axle; not a number where a cell was not seen
+        off = z - np.outer(x, slopes)
+        with np.errstate(invalid="ignore"):
+            told = (np.abs(slopes) > FOOT) & (np.abs(slopes) <= self.slope + .01) & (np.abs(off) <= LINE).all(0)
+            straight = (np.abs(off[:, 1:-1].mean(1)) <= LINE * 2 / 3).all()        # over the whole width the noise is small enough to tell a rounded hump
+        return np.where(told, slopes, 0.0) if told[1:-1].all() and straight else None
 
     def _in_grid(self, p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Without the cart itself and what is off the grid, sorted by cell and height; and each point's cell number."""
