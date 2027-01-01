@@ -1,0 +1,9 @@
+## 2027-01-01 (stands with nothing near) · Claude, for Jih · fix/stands-with-nothing-near
+Goal: on the exam's 40 whole trips with the newest `main` the cart stands about 8 times a trip with nothing near, and 15 trips stand still for good. Find the causes, count the lost trips each explains, try the smallest repair. No merge.
+Found: 19 of the 22 lost trips end at a real step in the exam's ground (12 hang on a step up, 7 stop at a step down). One is a parked scooter. Two are false: level ground past a ramp's top taken for a drop, once by the 3D lidar (trip 8507), once by the
+curb sensors (trip 8535, safety stop, not touched). The short stands lose no trip by themselves: 300 of 333 follow a failed look for a way, after which Nav2 drops its last way and waits 4 s.
+Did: `LocalGround._plane()`: what lies on the plane of the ground 0.3 to 3.3 m before the cart is no drop and no step. It takes away edges only, never a point. `nav2_cart_bt.xml`: after a failed look the cart goes on along its last way, 2 m at most, if
+that way ends at the goal and is free on the next 4 m.
+Evidence, simulation only: at the ramp's top of trip 8507 the cart stood 41 to 104 s with `main` (5 drives), now 0 to 9 s in 5 drives and 74 s in the sixth. 22 new stretches: 21 arrive both ways, silent stands 46 to 29, 246 to 118 s. 3,458 made-up places: none of 1,591 steps, drops and things that `main` marks is lost. Three agents who had not written it attacked it one after the other; what they found is repaired and tested. Seven earlier versions of the ground rule were thrown away.
+No clash with pull requests 127 and 151: neither touches these two files. The states in `log/STATUS.md` stay as they are until this is merged.
+Next: Jih says yes or no. The step heights from the route walk decide how much the other 19 trips mean.

@@ -1,14 +1,34 @@
 <!-- Behaviour tree for the campus cart: replan round things once a second, wait when there is no way, then give up so a
-     person is called. Deliberately NO BackUp and NO Spin (Nav2's default tree has both): nothing looks behind the cart. -->
+     person is called. Deliberately NO BackUp and NO Spin (Nav2's default tree has both): nothing looks behind the cart.
+     One or two failed looks for a new way are no reason to stand: the cart goes on along its last way, about 2 m at most, if
+     that way still ends at the goal (else Nav2 would say "there" at the old one) and the planner's map shows nothing on the
+     next 4 m of it. Until 1 January it dropped that way and stood 4 s, 6 times a trip. What stops the cart (controller,
+     collision monitor, safety monitor) is the same either way. After a wait a new way has to be found before it drives. The
+     script keeps a copy, because a failed look empties its own path. -->
 <root BTCPP_format="4" main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
     <RecoveryNode number_of_retries="3" name="WaitThenGiveUp">
-      <PipelineSequence name="NavigateWithReplanning">
-        <RateController hz="1.0">
-          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
-        </RateController>
-        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
-      </PipelineSequence>
+      <Sequence name="FindAWayThenDrive">
+        <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+        <PipelineSequence name="NavigateWithReplanning">
+          <RateController hz="1.0">
+            <Fallback name="ANewWayOrTheLastOne">
+              <Sequence name="ANewWay">
+                <ComputePathToPose goal="{goal}" path="{new_path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+                <Script code="path := new_path"/>
+              </Sequence>
+              <Sequence name="TheLastOne">
+                <Inverter><PathExpiringTimer seconds="2.0" path="{path}"/></Inverter>
+                <GetPoseFromPath path="{path}" pose="{its_end}" index="-1"/>
+                <ArePosesNear ref_pose="{its_end}" target_pose="{goal}" tolerance="0.1"/>
+                <TruncatePathLocal input_path="{path}" output_path="{next_4_m}" distance_forward="4.0" distance_backward="0.0" robot_frame="base_link"/>
+                <IsPathValid path="{next_4_m}" server_timeout="200"/>
+              </Sequence>
+            </Fallback>
+          </RateController>
+          <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
+        </PipelineSequence>
+      </Sequence>
       <Wait wait_duration="4.0"/>
     </RecoveryNode>
   </BehaviorTree>

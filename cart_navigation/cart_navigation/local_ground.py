@@ -18,6 +18,7 @@ NZ = 7                                                 # height cells over the g
 SOLID = 0.003                                          # m2 of something solid that must be there: 6 x 5 cm seen square on
 THING, TOO_HIGH = 0.08, 1.0                            # m over the ground: lower is ground, higher passes over the cart
 STEP = 0.05                                            # m: a drop or a step is passed on from here
+LEAN = .025                                            # the lidar may hang 1.3 degrees off
 FOOT, LINE, FIRST = 0.06, 0.015, 6                     # a slope from under the wheels is told from 6 % on, if the first 6 cells (0.9 m) lie on it to 1.5 cm: a step or a hump does not
 MARK = 0.50                                            # m: ... as a thing this high, so that the planner goes round it
 
@@ -79,8 +80,33 @@ class LocalGround:
         # an edge must have been there in 2 of the 3 turns before too: mirrors in puddles move, holes do not
         now = edge & (sum(((neighbour_sum(q.astype(int)) > 0).astype(int) for q in self.old_edges), np.zeros((NX, NY), int)) >= 2)
         self.old_edges = [*self.old_edges, edge][-3:]
-        a, b = np.nonzero(now & ~on_it)
+        a, b = np.nonzero(now & ~on_it & ~self._plane(low, count))
         return np.vstack([points, np.stack([self.xc[a], self.yc[b], np.full(len(a), MARK)], 1)])
+
+    def _plane(self, low: np.ndarray, count: np.ndarray) -> np.ndarray:
+        """Which cells lie on the one plane that the ground in the lane ahead lies on: no drop and no step. Just past a ramp's top the casters are still on the ramp, so the
+        level ground ahead falls away from the plane of the wheels; behind a gap in what the lidar sees it was a drop then, and Nav2 found no way. Only a plane that leans by
+        more than the lidar may hang: elsewhere nothing changes. Anything that is not on the plane keeps every edge within two cells"""
+        nothing = np.zeros_like(low, bool)
+        rows = slice(self.ahead + 2, self.ahead + 22)  # 0.3 to 3.3 m before the bumper
+        x, z = np.broadcast_to(self.xc[rows, None], low[rows, self.lane].shape), low[rows, self.lane]
+        good = count[rows, self.lane] >= 2
+        if good.sum() < 40:
+            return nothing
+        rise, height = np.polyfit(x[good], z[good], 1)
+        off = np.abs(z - height - rise * x)[good]
+        if not LEAN < abs(rise) <= self.slope + .01 or np.quantile(off, .9) > LINE:
+            return nothing
+        level = low - height - rise * self.xc[:, None]
+        near = (self.xc[:, None] > 0) & (self.xc[:, None] < 2.0) & (np.abs(level) < .06)
+        level -= (level * self.yc)[near].sum() / max((self.yc ** 2 * near).sum(), 1e-9) * self.yc
+        with np.errstate(invalid="ignore"):
+            flat = np.abs(level) <= 2 * LINE
+            odd = ~flat & (count >= 1)
+            for k in range(1, 6):                      # 3 cm up or down within 5 cells is no plane either
+                odd[k:] |= np.abs(level[k:] - level[:-k]) > 2 * LINE
+                odd[:, k:] |= np.abs(level[:, k:] - level[:, :-k]) > 2 * LINE
+        return flat & (neighbour_sum(neighbour_sum(odd.astype(int))) == 0) & (self.xc[:, None] > 0)
 
     def _slopes(self, low: np.ndarray) -> np.ndarray | None:
         """The slope that begins under the drive wheels, for each column before the cart, or None. With them at the foot of a ramp and the casters still on it, level
