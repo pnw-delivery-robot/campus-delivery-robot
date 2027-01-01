@@ -34,6 +34,13 @@ class Twist:
         self.linear, self.angular = Msg(x=v, y=0.0, z=0.0), Msg(x=0.0, y=0.0, z=w)
 
 
+class CloudMsg(Msg):
+    """A PointCloud2 that one of the programs makes itself"""
+
+    def __init__(self, **fields):
+        super().__init__(**{"header": Msg(stamp=None, frame_id=""), **fields})
+
+
 class Blank:
     """A message whose fields appear when they are used: lists for the ones that hold many."""
 
@@ -112,7 +119,7 @@ def fake_ros(monkeypatch, world, names):
     fake("rclpy.clock", Clock=lambda clock_type: clock_type, ClockType=Msg(STEADY_TIME="steady"))
     fake("geometry_msgs.msg", Twist=Twist)
     fake("nav_msgs.msg", Odometry=Msg)
-    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg, Imu=Msg, Joy=Msg)
+    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=CloudMsg, PointField=type("PointField", (Msg,), {"FLOAT32": 7}), Range=Msg, Imu=Msg, Joy=Msg)
     fake("vision_msgs.msg", Detection3D=Blank, Detection3DArray=Blank, ObjectHypothesisWithPose=Blank)
     fake("visualization_msgs.msg", Marker=Marker, MarkerArray=Blank)
     fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg, Empty=Msg)
@@ -138,7 +145,7 @@ class Cart:
         self.late = {"scan": 0.0, "cloud": 0.0, "left": 0.0, "right": 0.0, "odom": 0.0}      # how old each message is when it arrives
         self.stamp = lambda t: t                # ROS time on the sensors' clock
         self.pose = None                        # (x, y, yaw) of the cart in /odom; None: nobody publishes it
-        self.odom_v = 0.0
+        self.odom_v = self.odom_w = 0.0
         world.params = {k: dict(v) for k, v in PARAMS.items()}
 
     def start(self):
@@ -164,7 +171,7 @@ class Cart:
                 x, y, yaw = self.pose
                 q = Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2))
                 self.w.publish("/odom", Msg(pose=Msg(pose=Msg(position=Msg(x=x, y=y), orientation=q)),
-                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v))), header=self.header("odom")))
+                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v), angular=Msg(z=self.odom_w))), header=self.header("odom")))
             if self.sensors["scan"] is not None and i % 2 == 0:
                 scan = self.sensors["scan"]
                 self.w.publish("/scan", Msg(ranges=scan(i * DT) if callable(scan) else scan, angle_min=-math.radians(115),

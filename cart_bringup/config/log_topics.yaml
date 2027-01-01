@@ -42,6 +42,7 @@ topics:
 # NEVER add (CLAUDE.md rule 3: nothing that shows people):
 #   camera images and /perception/image_annotated, /perception/detections_2d;
 #   /lidar3d/points (also about 100 times bigger than everything above together);
+#   /perception/near_3d: where things and people stand round the cart, up to 1.7 m away;
 #   /perception/obstacles and /perception/markers: they follow each person near the cart;
 #   /scan: outlines of legs and where people walked, and several times bigger than everything above together. The distance
 #     the cart stopped for is in /perception/safety. rosbag2 cannot thin a topic out, and a thinner one still shows people.

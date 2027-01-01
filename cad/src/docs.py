@@ -26,7 +26,7 @@ from lib import params
 
 REPO = Path(__file__).resolve().parents[2]
 REPORT = REPO / "docs/reports/2026-12-24-cad-sensor-mounts"
-FILES = {"build": REPORT / "build.md", "make": REPORT / "make/README.md", "tests": REPORT / "tests.md"}
+FILES = {"build": REPORT / "build.md", "make": REPORT / "make/README.md", "jet": REPORT / "make/WATERJET.md", "tests": REPORT / "tests.md"}
 NO_NUT = mf.NO_NUT
 # what each group of drawn screws holds; the key is the second word of the screw's name (screw_KEY_...)
 WHERE = {"plate": "drive plates to the lower side rails", "antitip": "anti-tip arms to the lower side rails", "tie": "drive plates into the ends of the two tie rails",
@@ -202,7 +202,7 @@ def blocks(parts, allowed):
     b["bars"] = bar_table(parts)
     b["heights"] = heights_table(parts)
     b["sheets"] = sheets.table(sheets.plan())
-    b["waterjet"] = waterjet.table()
+    b["waterjet"], b["waterjet_sizes"] = waterjet.table(), waterjet.sizes()
     return b, {"stop_nuts": stops, "rail_m": metres}
 
 

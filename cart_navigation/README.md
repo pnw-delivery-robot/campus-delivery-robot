@@ -15,7 +15,7 @@ route_sender ─► /route ─► route_feed ─► goals, at most 10 m ahead �
 
 | Part | What it does |
 | --- | --- |
-| `ground_points` | Turns the 3D lidar's points into heights over the ground around them, so that a ramp is not a wall. Marks steps and drops from 5 cm. Takes falling snow out |
+| `ground_points` | Turns the 3D lidar's points into heights over the ground around them, so that a ramp is not a wall. That also holds for a slope that begins under the wheels. Marks steps and drops from 5 cm. Takes falling snow out |
 | `route_feed` | Starts a trip only when the map, the position, the lidar and the safety monitor are all there. Hands the route to Nav2 in pieces, takes a new route on the way, and stops the cart when it calls a person. Waits for Start, and again after somebody drove by hand |
 | `edge_guide` | **Off unless started with `slab_edges:=true`.** Finds steps between slabs from about 1.5 cm in the 3D lidar's points, 3 to 4 m ahead, and shows the planner those with level walk beside them as walls, so that it goes round. It never reaches what stops the cart. `slab_edges.py` finds them, `edge_marks.py` decides ([report](../docs/reports/2026-12-30-slab-edges/README.md)) |
 | `route_sender`, `route_graph.py` | Gives the cart its route, from where it stands to the next stretch that a person drives: see [below](#the-route). Off unless you ask for it |

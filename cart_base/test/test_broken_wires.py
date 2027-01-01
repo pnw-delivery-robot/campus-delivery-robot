@@ -117,6 +117,118 @@ def test_after_a_broken_wire_green_alone_does_not_start_it():
     assert c.board.v[0] > .5
 
 
+@pytest.mark.parametrize("volts", [12.0, 13.0, 14.6])
+@pytest.mark.parametrize("part,within,word", [("K5", .75, "K5"), ("F2", .5, "F2")])
+def test_a_dead_relay_after_green_does_not_let_it_roll_off_a_ramp(part, within, word, volts):
+    """Loaded, on 1:12, both ways up: green opens both brakes and the motors do nothing. Today it rolls until somebody presses stop"""
+    for g, _ in carts(4, part):
+        c = WiredCart(late=g.choice([0, .04]), slope=g.choice([.083, -.083]), k8=(g.uniform(.09, .35), .02), c1=g.uniform(.2, .95))
+        c.board.lame, c.board.battery = {part}, volts
+        c.run(60, lambda c=c: c.loop.heartbeat.state == "press green")
+        assert c.loop.heartbeat.state == "press green", c.w.words()
+        c.run(g.choice([0, 10]))                         # the pre-charge has then come as far as it goes
+        r = c.fault(lambda b: setattr(b, "green", True), .3)
+        c.board.green = False
+        r = r if r["pulses"] else c.fault(lambda b: None, 1)
+        assert r["pulses"] <= within
+        c.run(30)
+        assert c.board.clamped and c.board.v == [0, 0] and c.board.way < .45, c.board.way
+        assert "press the green button" in c.w.words() and word in c.w.words(), c.w.words()
+
+
+def test_a_wire_of_the_stop_chain_that_falls_off_on_the_way_and_then_green_again():
+    c = WiredCart(slope=-.083).go(.3)
+    r = c.fault(lambda b: setattr(b, "lame", {"K5"}), 3)
+    assert r["pulses"] <= .3 and r["way"] < .6, r
+    c.ask, way = (0, 0), c.board.way
+    c.run(40)
+    c.board.green = True; c.run(.3); c.board.green = False; c.run(10)
+    assert c.board.clamped and c.board.way - way < .45 and "K5" in c.w.words()
+
+
+@pytest.mark.parametrize("held", [.8, 2, 40])
+def test_pushing_it_by_hand_with_s5_is_no_fault(held):
+    """S5 feeds the brakes past the whole circuit, so ending the pulses changes nothing, and no reset is asked for"""
+    c = WiredCart()
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.s5 = True; c.run(held); assert "S5" in c.w.words()
+    c.board.s5 = False
+    c.go(.3)
+    assert c.board.v[0] > .25 and not c.loop.heartbeat.last
+
+
+@pytest.mark.parametrize("on,off", [(2, 3), (1, 2.5), (.5, 4)])
+def test_a_second_push_while_it_tests_itself_is_no_fault_either(on, off):
+    c = WiredCart()
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    for _ in range(3):
+        c.board.s5 = True; c.run(on)
+        c.board.s5 = False; c.run(off)
+        assert c.loop.heartbeat.state != "fault", c.w.words()
+    c.go(.3)
+
+
+def test_s5_that_sticks_after_a_push_is_said():
+    c = WiredCart()
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.s5 = True; c.run(120)
+    assert not c.loop.heartbeat.beating and "still has current: S5 held or stuck" in c.w.words()
+
+
+def test_a_board_that_hides_its_own_supply_does_not_start():
+    c = WiredCart()
+    c.board.hides = {25}
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.green = True; c.run(.3); c.board.green = False; c.run(4)
+    assert not c.loop.running and "own supply" in c.w.words()
+
+
+def test_green_pressed_again_and_again_with_a_dead_relay_ends_in_a_fault_that_names_it():
+    """Each press on 1:12 lets it roll a little; a press while the circuit tests itself is the end of it"""
+    c = WiredCart(slope=.083, c1=.95)
+    c.board.lame = {"K5"}
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    for _ in range(30):
+        c.board.green = True; c.run(.3); c.board.green = False; c.run(1.7)
+    assert c.loop.heartbeat.state == "fault" and "K5" in c.w.words() and c.board.clamped and c.board.way < .7, (c.board.way, c.w.words())
+
+
+def test_a_dead_sensor_bus_while_it_waits_for_green_is_named_and_heals():
+    c = WiredCart()
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.i2c_dead = True; c.run(30)
+    assert not c.loop.heartbeat.beating and "sensor gave no answer" in c.w.words()
+    c.board.i2c_dead = False
+    c.go(.3)
+
+
+def test_normal_starts_are_not_refused():
+    """Slow K5, late ticks, lost answers, slopes, relays that let go early or late: 200 starts"""
+    for g, c in carts(40, 31):
+        c.board.late_k5, c.board.battery = g.uniform(0, .2), g.uniform(11.4, 14.6)
+        c.board.k8_after = g.uniform(.09, .7)
+        for _ in range(5):
+            c.run(60, lambda c=c: c.loop.heartbeat.state == "press green")
+            assert c.loop.heartbeat.state == "press green", c.w.words()
+            c.run(g.uniform(0, 3))
+            c.board.green = True
+            lost = g.randrange(8)
+            for i in range(8):
+                c.board.mute = i == lost
+                c.run(.05)
+            c.board.green = c.board.mute = False
+            c.run(2)
+            assert c.loop.running and not c.loop.heartbeat.last, c.w.words()
+            c.board.button = True; c.run(1); c.board.button = False
+
+
+def test_a_pump_that_a_dead_pi_would_hold_is_found_before_the_start():
+    c = WiredCart()
+    c.board.lame = {"C20 C21"}
+    c.run(60)
+    assert c.loop.heartbeat.state == "fault" and "C20" in c.w.words() and c.board.clamped
+
+
 @pytest.mark.parametrize("bits", [0x40, 0x100, 0x20000000])
 def test_green_opens_no_brake_while_the_board_reports_a_fault(bits):
     c = WiredCart(slope=.083)
@@ -266,3 +378,12 @@ def test_the_kernel_gets_the_pins_it_should(monkeypatch):
     b.write(1, 0)
     assert asked[-1] == (stop_loop.SET_VALUES, struct.pack("=QQ", 1, 3))
     assert b.coils() == (None, None)                    # no such bus on this computer
+
+
+def test_a_k9_that_really_sticks_is_still_named_after_a_push():
+    c = WiredCart()
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.s5 = True; c.run(2); c.board.s5 = False
+    c.board.lame = {"K9"}
+    c.run(60)
+    assert c.loop.heartbeat.state == "fault" and "K9 stuck" in c.w.words()

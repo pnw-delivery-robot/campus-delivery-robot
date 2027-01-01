@@ -1,6 +1,6 @@
 """LocalGround was made quicker on 30 Dec. It must give what it gave before, to the last bit, over whole drives: what stops or turns the cart hangs on it.
 
-`before` is the old way of following the ground (that one function; the rest of LocalGround did not change), kept as the yardstick: leave it as it is. If a rule in _follow_ground changes on purpose, this file goes.
+`before` is the old way of following the ground (that one function; the rest of LocalGround did not change), kept as the yardstick: leave it as it is. What was added since is taken out for the comparison (`Flat`). If a rule in _follow_ground changes on purpose, this file goes.
 Run it on the Raspberry Pi too before it drives: another processor may round differently. SIMULATION ONLY."""
 import numpy as np
 import pytest
@@ -39,7 +39,13 @@ def before(self, low, high, top, count):
     return g[NEAR:-NEAR, NEAR:-NEAR], edge
 
 
-class Before(LocalGround):
+class Flat(LocalGround):
+    """Without the rule of 31 December for a slope from under the wheels, which is there to give something else"""
+    def _slopes(self, _):
+        return None
+
+
+class Before(Flat):
     _follow_ground = before
 
 
@@ -85,7 +91,12 @@ def differ(new, old, clouds):
 @pytest.mark.parametrize("body", [BODY, CART], ids=["the tests' cart", "the drawn cart"])
 @pytest.mark.parametrize("drive", DRIVES)
 def test_the_same_to_the_last_bit(drive, body):
-    assert differ(LocalGround(body, MOUNT[:3]), Before(body, MOUNT[:3]), DRIVES[drive]) == 0
+    assert differ(Flat(body, MOUNT[:3]), Before(body, MOUNT[:3]), DRIVES[drive]) == 0
+
+
+@pytest.mark.parametrize("drive", set(DRIVES) - {"rough ground"})
+def test_the_rule_for_a_slope_under_the_wheels_changes_nothing_elsewhere(drive):
+    assert differ(LocalGround(CART, MOUNT[:3]), Before(CART, MOUNT[:3]), DRIVES[drive]) == 0
 
 
 def test_two_at_a_time_do_not_disturb_each_other():

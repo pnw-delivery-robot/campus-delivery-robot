@@ -7,12 +7,38 @@ at all times, also when it drives itself, so the controller only has to work fro
 faked pad (26 Dec 2026). The red E-stop on the mast cuts motor power and is the only real stop; a pad, a keyboard and a
 laptop button are not.
 
+## Before you drive
+
+- **The [weather card](reports/2026-12-24-whole-cart-check/details/weather_card.md) says yes:** 0 to 26 °C, dry, no wet leaves or ice on ramps, daylight.
+- **Wipe** both lidars and the two curb sensors behind the bumper with a soft dry cloth.
+- **It can tip over.** Keep half a metre from any drop higher than 8 cm. Cross a kerb only at a ramp, straight on. **Never drive backwards near an edge:** in simulation it goes over
+  off a 10 cm one. Nobody leans on it, sits or rides on it.
+- **Where to walk:** one person, behind on the left, beside the mast with the red button, never ahead of the wheels. **Backwards: beside it, never behind,** it stops for nobody there. Everyone else stays 1.5 m away.
+- **On a ramp somebody stays with it,** and the black button, "brakes off", is never pressed there: it lets the cart roll.
+- Battery: 75 minutes switched on at worst, then [charge it](reports/2026-12-24-whole-cart-check/details/wiring.md#11-charging-and-the-hand-controller) (a sum).
+- In a van: stand it on its wheels, brakes locked, two straps over the lower side rails, never over the bucket or the mast.
+
+### Switch it on, and start again after a stop
+
+**On level ground.** With one relay stuck the brakes may open for half a second when green is pressed, up to 2.5 if the motor board does not answer. On a ramp a second person holds the lower frame from uphill first.
+
+1. Main switch on, on the panel at the right side.
+2. Twist the **red** button on the mast until it springs out.
+3. On the cart's computer: the two programs under [Drive](#drive), and `ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"`. Without that last one the white lamp never comes.
+4. Wait until the **white** lamp stays on. The cart tests its stop circuit first, 5 to 20 seconds, and after switching on its computer has to start before that. If it doesn't come, the start test has found a fault, and the program says which: don't drive. Once a person
+   has looked and mended it: `ros2 service call /wheels/reset std_srvs/srv/Trigger`.
+5. Press the **green** button. The amber lamp (brakes off) and the red one (motors live) come on. Wait 2 seconds, then drive.
+
+**To push it by hand,** two people, level ground, motors stopped: red button **in,** main switch on. One holds the black "brakes off" button, the other pushes **slowly at the lower frame,** not at the bucket: the motors drag, and a push of
+40 N at the rim lifts the casters. Never hold black with the red button out: the start test takes it for a stuck button. With an empty battery that does not work; [how to move it then](reports/2026-12-24-cad-sensor-mounts/build.md).
+Before hands go into the box: red button in, **amber lamp off,** main switch off.
+
 ## Before the remote stop is there
 
 The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-036](../log/DECISIONS.md)): it would go on when the gamepad is
 lost. A person may drive it by hand before that, because then a lost gamepad stops it, in simulation within 0.3 m. Three conditions:
 
-1. **First on blocks, all wheels in the air:** hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
+1. **First on blocks, all wheels 1 to 3 cm in the air** (higher, and the curb sensors never find the ground and nothing turns): hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
 2. **On the ground only with the gamepad.** The keyboard's guard against late key presses was only tried with a pretend laptop ([below](#keys-that-come-late)).
 3. **A marked bridge stands in for the remote stop's contact**, because without it the motors get no power. While it is in, nobody presses Start or R, and nobody starts the wheels
    with `remote_stop:=true`: without those words they obey only a person ([how](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)), but they believe them. It comes out when the remote stop goes in.
@@ -209,7 +235,9 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | you push the stick to its end stop (Bluetooth) | stops after 0.3 s | let go, press again, hold the stick a little short of the end |
 | cable pulled out | stops | plug in, let go, press again |
 | pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
-| you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
+| you steer towards something close | slows down, then stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
+| you back towards something the cart has passed, or that the sensors behind hear | slows down, then stops (`too-close-behind`) | drive forward. If nothing stands there: let go of everything, press the inch button (A / Cross) and hold it 3 s without the stick, then pull back again; it goes on at 0.15 m/s for half a metre |
+| you drift towards a curb beside the cart | stops with a gap (`drop-off`) | steer away, or straight back |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works in a simulator; on the real cart the wheels need `hand_drive`'s word, so nobody drives ([`cart_base`](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)) | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
 | the safety monitor crashes | the wheel program (`cart_base/`) stops the wheels when it has heard no command for 0.3 s. Tried with a pretend motor board only | **press the E-stop** |
@@ -265,7 +293,9 @@ person walking in (once wheel odometry exists) and when a sensor goes silent. Wh
 within 0.25 m of a person ahead before it stops, and it passes someone standing 5 cm beside its path where outdoors
 it wants 15 cm. Autonomy never gets the short distances.
 
-**Nothing watches behind the cart, inching or not.** Backwards it goes at up to 0.3 m/s and stops for nobody and nothing. You look.
+**No lidar looks behind the cart, inching or not.** Backwards it goes at up to 0.3 m/s. It slows down and stops before what it has just passed and
+remembers. It does **not** stop for somebody who steps in behind, or for what stood there when it was switched on: only the two ultrasonic sensors
+behind can hear that, and they are not on the cart yet. You look.
 
 **Turning.** Turning on the spot swings the tail 0.57 m round the axle, so the cart needs 1.15 m of free width to turn round. The safety
 monitor refuses a turn that would bring the cart within 5 cm of something the 2D LiDAR has seen, inching too. What stands beside or behind the tail

@@ -26,13 +26,16 @@ from lib import params, style
 T = 3.175              # 1/8 in 6061 sheet, every flat plate
 FRONT = params.mm(params.load()["body"]["frame"]["x_max"])      # the frame's front face: everything on the nose is placed from it
 RAIL_TOP = 205.0       # top of the front rail: C1 and curb feet stand on metal, not on the floor
-FOOT = 12.0            # thickness of the printed feet
-FOOT_SCREW = 20.0      # M5 x 20 through foot, sleeve and 3 mm of washers and shim: 5 mm into the rail
+FOOT = 10.0            # thickness of the 2D LiDAR stool's printed foot, on its 1.6 mm strip
+TOF_FOOT = 11.0        # the same of a curb sensor's block, which stands on the rail itself
+FOOT_SCREW = 16.0      # M5 x 16, the head straight on the sleeve: 4.4 and 5 mm into the rail. M5 x 20 on two and three thin washers until 31 Dec 2026
+UNDER_SLEEVE = 1.0     # a thin M5 washer, 10 mm across, under a sleeve that would stand on a rail: the sleeve is 8 mm across, the slot below it 6 mm wide
 PLATE_COL = "#6FA8DC"
 ASA_G_CM3 = 1.07       # typical ASA datasheet value, 100 % solid
 SHIM = 1.6             # one flat strip under the C1 stool's whole foot, from the spare piece of the box's 1/16 in angle: the foot stands on its full depth, not on two washers
 SHORT = 0.2            # the C1 sleeves are filed this much shorter than the print, so the screws clamp the print too and the stool cannot rock
-M5_HOLE, M5_SLEEVE = 7.2, 7.0       # hole in the plastic / outside of the metal sleeve
+M5_SLEEVE, M5_BORE = hf.SLEEVE_M5
+M5_HOLE = M5_SLEEVE + 0.2           # in the print
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -78,12 +81,12 @@ def poses():
     below = l2[4] - math.pi / 2                               # 15 deg below level
     axis, up = (math.cos(below), 0, -math.sin(below)), (math.sin(below), 0, math.cos(below))
     eye = (mm(l2[0]), 0, mm(l2[2]))
-    tofs = [((mm(p[0]), mm(p[1]), mm(p[2])), p[4]) for p in s["tof"]["poses"]]
+    tofs = [((mm(p[0]), mm(p[1]), mm(p[2])), p[4], p[5]) for p in s["tof"]["poses"]]
     return {"c1_x": mm(c1[0]), "c1_base": mm(c1[2]) - 29.8, "cam_z0": mm(cam[2]) - 19.0, "cam_x1": mm(cam[0]),
             "l2_eye": eye, "l2_base": add(eye, axis, -44.5), "l2_axis": axis, "l2_up": up, "tofs": tofs}
 
 
-L2_HOLES = [45 + 90 * k for k in range(4)]     # deg from "up": the unit is turned so the screws clear the rail behind
+L2_HOLES = [22.5 + 90 * k for k in range(4)]   # deg from "up", towards the left: the holes that put the cable outlet straight up, as our programs assume. The maker's drawing of the bottom (manual v1.1, page 8) has the outlet at 6 o'clock and the nearest hole 22.5 deg counterclockwise of it. Until 31 Dec 2026 they stood at 45: the whole picture would have been turned by 22.5 deg
 
 
 def l2_point(p, deg, r, t):
@@ -111,7 +114,7 @@ def c1_stool():
         s -= rod((fx, fy, z0 - 1), Z, FOOT + 2, M5_HOLE)
     for sx in (1, -1):
         for sy in (1, -1):
-            s -= rod((x + sx * 21.5, sy * 21.5, z1 - 5), Z, 6, 4.7)
+            s -= rod((x + sx * 21.5, sy * 21.5, z1 - 5), Z, 6, 2.9)
     return s
 
 
@@ -170,37 +173,50 @@ CAM_X = PB + T                                             # where a camera's ba
 
 
 def tof_face(p, i, s, t):
-    (cx, cy, cz), pitch = p["tofs"][i]
+    """Point, outward normal and "up" on a curb sensor's face, `s` up it and `t` out of it, as if it looked straight ahead: turned() then turns block, board and screws together."""
+    eye, pitch, _ = p["tofs"][i]
     n, u = (math.cos(pitch), 0, -math.sin(pitch)), (math.sin(pitch), 0, math.cos(pitch))
-    return add(add((cx, cy, cz), n, t), u, s), n, u
+    return add(add(eye, n, t), u, s), n, u
 
 
-TOF_BOLT = 22.0
+def turned(p, i, shape):
+    """Turned about the upright line through the curb sensor's window, outward by its yaw in params/cart.yaml (0: straight ahead). Straight ahead they miss a kerb beside
+    the path: at 10 degrees and less the tyre, 127 mm further out than the sensor, is over the edge before the cart stands. Turned, two sensors miss holes in the casters'
+    track (tried on 31 Dec 2026, PR 146), so checks.py lets them turn only with a third one that looks straight ahead in the middle."""
+    (x, y, _), _, yaw = p["tofs"][i]
+    return bd.Pos(x, y, 0) * bd.Rot(0, 0, math.degrees(yaw)) * bd.Pos(-x, -y, 0) * shape
+
+
+TOF_BOLT = 23.5
 
 
 def tof_block(i=0):
+    """The printed block under a curb sensor: a foot square on the rail, on it a hollow neck, turned with the sensor if its yaw is not 0. Straight ahead, left and right are the same print."""
     p = poses()
 
     def f(s, t):
         q, _, _ = tof_face(p, i, s, t)
         return (q[0], q[2])
     y = p["tofs"][i][0][1]
-    s = rext(FRONT - 26, FRONT - 1, y - 31, y + 31, RAIL_TOP, RAIL_TOP + FOOT)
-    s += prism([(FRONT - 26, 214), (FRONT - 26, 253), f(8, -13), f(8, -2.2), f(-9, -2.2), (FRONT - 8, 236), (FRONT - 1, 226), (FRONT - 1, 214)], y - 13, y + 13)
-    for sy in (1, -1):                                       # gussets from the neck to the bolts
-        s += bd.extrude(bd.Plane(origin=(FRONT - 26, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
-            (y + sy * 12, 216), (y + sy * 30, 216), (y + sy * 12, 242), align=None), 3.5, dir=X)
-    # hollow, open to the rail below it, 3 mm walls, 3.5 at the sides, thicker behind the board for its screws: the block carries 1 g. 13 g less each since 30 Dec 2026, 2.1 times the strength needed for a 50 N push (finite elements; 2.4 when solid)
+    neck = prism([(FRONT - 26, 214), (FRONT - 26, 253), f(8, -13), f(8, -2.2), f(-9, -2.2), (FRONT - 8, 236), (FRONT - 1, 226), (FRONT - 1, 214)], y - 13, y + 13)
+    foot = ext(FRONT - 26, FRONT - 1, y - 31, y + 31, RAIL_TOP, RAIL_TOP + 60)
+    neck = turned(p, i, neck)
+    neck = (neck & foot) + (neck & ext(FRONT - 27.5, FRONT + 20, y - 40, y + 40, 226, 270))     # low down nothing stands out past the foot: the floor and the bumper are there; behind it the radio board's cover
+    s = rext(FRONT - 26, FRONT - 1, y - 31, y + 31, RAIL_TOP, RAIL_TOP + TOF_FOOT) + neck
+    # hollow, open to the rail below it, 3 mm walls, 4.5 at the sides, thicker behind the board for its screws: the block carries 1 g
     room = [(FRONT - 23, RAIL_TOP - 1), (FRONT - 23, 245), (FRONT - 19, 249), (FRONT - 12, 234), (FRONT - 4, 222), (FRONT - 4, RAIL_TOP - 1)]
-    s -= prism(room, y - 9.5, y + 9.5)
+    away = prism(room, y - 8.5, y + 8.5)
     q, n, _ = tof_face(p, i, -5.7, -2.2)                     # groove for the solder tails, pins on the low edge
-    s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
+    away += bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
     for sy in (6.35, -6.35):
         q, n, _ = tof_face(p, i, 3.3, -2.2)
-        s -= rod((q[0], y + sy, q[2]), neg(n), 5.5, 1.6)     # the M2 screw cuts its own thread: the board weighs 1 g
+        away += rod((q[0], y + sy, q[2]), neg(n), 5.5, 1.6)  # the M2 screw cuts its own thread: the board weighs 1 g
+    away += rod((FRONT - 18, y - 16, 226), Y, 32, 4)         # tie hole
+    s -= turned(p, i, away)
+    s += bd.extrude(bd.Plane(origin=(FRONT - 26, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
+        (y - 30, 214), (y + 30, 214), (y + 12, 249), (y - 12, 249), align=None), 3.5, dir=X)       # a wall behind the neck, square on the foot: a push backwards goes through it to the two bolts
     for sy in (TOF_BOLT, -TOF_BOLT):
-        s -= rod((FRONT - 10, y + sy, RAIL_TOP - 1), Z, FOOT + 2, M5_HOLE)
-    s -= rod((FRONT - 18, y - 14, 226), Y, 28, 4)                   # tie hole
+        s -= rod((FRONT - 10, y + sy, RAIL_TOP - 1), Z, TOF_FOOT + 2, M5_HOLE) + rod((FRONT - 10, y + sy, RAIL_TOP + TOF_FOOT), Z, 14, 10.5) + rod((FRONT - 10, y + sy, RAIL_TOP - 1), Z, 1 + UNDER_SLEEVE, 10.6)
     return s
 
 
@@ -312,7 +328,7 @@ def put_sensors(a, p):
         q, n, _ = tof_face(p, i, -0.55, -2.2)
         board = bd.Plane(origin=add(q, n, 0.51), x_dir=Y, z_dir=n).location * bd.Box(17.8, 12.7, 1.02)
         q, n, _ = tof_face(p, i, 0, -0.6)
-        a.put(f"sensor_tof_{i}", board + bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(4.9, 2.5, 1.2), "#1F5FA8")
+        a.put(f"sensor_tof_{i}", turned(p, i, board + bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(4.9, 2.5, 1.2)), "#1F5FA8")
 
 
 def put_printed(a):
@@ -353,14 +369,12 @@ def put_c1_hardware(a, p):
         strip -= rod((fx, fy, RAIL_TOP - 1), Z, SHIM + 2, 5.5)
     a.put("shim_c1", strip, style.METAL)
     for i, (fx, fy) in enumerate(C1_FEET):
-        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT - SHORT, M5_SLEEVE, 5.2), style.METAL)
-        a.put(f"washer_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM + FOOT), Z, 2, 10, 5.3), style.METAL)
-        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + SHIM + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
+        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT - SHORT, M5_SLEEVE, M5_BORE), style.METAL)
+        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + SHIM + FOOT), neg(Z), 5, FOOT_SCREW, 9.5, 2.75), style.DARK, ["lower_cross_2"])
     n, x, cz = 0, p["c1_x"], p["c1_base"]
     for sx in (1, -1):
         for sy in (1, -1):
             h = (x + sx * 21.5, sy * 21.5)
-            a.put(f"sleeve_c1top_{n}", tube((*h, cz - 4), Z, 4, 4.5, 2.7), style.METAL)
             a.put(f"washer_c1top_{n}", tube((*h, cz - 4.5), Z, 0.5, 6, 2.7), style.METAL)
             a.put(f"screw_c1top_{n}", screw((*h, cz - 4.5), Z, 2.5, 8, 4.5, 2.5), style.DARK, ["sensor_c1"])
             n += 1
@@ -372,6 +386,8 @@ def put_l2_hardware(a, p):
     for i, deg in enumerate(L2_HOLES):
         a.put(f"screw_l2_{i}", rod(l2_point(p, deg, 25.5, -T), axis, 8, 3), style.DARK, ["sensor_l2"])
     assert 4 <= 8 - T <= 6                                     # M3x8 flat head, length counted over the head
+    first = l2_point(p, L2_HOLES[0], 25.5, 0)                  # the hole beside the outlet: high, and to the left. Mirrored or turned, the LiDAR would look askew
+    assert abs(first[1] - 25.5 * math.sin(math.radians(22.5))) < 0.01 and first[2] > p["l2_base"][2] + 20
     for i, t in enumerate((-46, 46)):
         x3, z3 = l2_at(0, t)
         for y in ROWS:
@@ -387,12 +403,12 @@ def put_curb_hardware(a, p):
         y = p["tofs"][i][0][1]
         for sy in (TOF_BOLT, -TOF_BOLT):
             t = f"{i}_{'a' if sy > 0 else 'b'}"
-            a.put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
-            a.put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + FOOT), Z, 3, 10, 5.3), style.METAL)
-            a.put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
+            a.put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, UNDER_SLEEVE, 10, 5.3), style.METAL)
+            a.put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + UNDER_SLEEVE), Z, TOF_FOOT - UNDER_SLEEVE, M5_SLEEVE, M5_BORE), style.METAL)
+            a.put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + TOF_FOOT), neg(Z), 5, FOOT_SCREW, 9.5, 2.75), style.DARK, ["lower_cross_2"])
             q, nrm, _ = tof_face(p, i, 3.3, -2.2)
             q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])
-            a.put(f"screw_tofm2_{t}", screw(add(q, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3), style.DARK, [f"sensor_tof_{i}", f"asa_tof_block_{i}"])
+            a.put(f"screw_tofm2_{t}", turned(p, i, screw(add(q, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3)), style.DARK, [f"sensor_tof_{i}", f"asa_tof_block_{i}"])
 
 
 def build():
@@ -441,8 +457,8 @@ def assert_views(p, parts, ours):
     for n in ours:
         if n != "sensor_c1":
             assert overlap(parts[n], laser) == 0, ("C1 view", n)
-    for (cx, cy, cz), pitch in p["tofs"]:                                # 27 deg cone, 300 long
-        d = (math.cos(pitch), 0, -math.sin(pitch))
+    for (cx, cy, cz), pitch, yaw in p["tofs"]:                           # 27 deg cone, 300 long
+        d = (math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
         cone = bd.Plane(origin=(cx, cy, cz), z_dir=d).location * bd.Cone(
             1.0, 1.0 + 300 * math.tan(math.radians(13.5)), 300, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
         for n in ours:

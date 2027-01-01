@@ -49,7 +49,8 @@ class WiredBoard(FakeRoboClaw):
 
     # ---- the stop circuit
     def k8(self):
-        return not self.button and self.now - self.edge < self.k8_after and not (self.off and self.now - self.off_at >= self.k8_off)
+        pumped = self.now - self.edge < self.k8_after or "C20 C21" in self.lame and not self.pin
+        return not self.button and pumped and not (self.off and self.now - self.off_at >= self.k8_off)
 
     def _circuit(self, dt):
         k8 = self.k8()
@@ -58,11 +59,16 @@ class WiredBoard(FakeRoboClaw):
             self.clamped = False
         if self.k4:
             self.open_at = self.now
+        elif self.s5:
+            self.clamped = False
         elif self.now - self.open_at > self.c1:
             self.clamped = True
-        goal = 13.0 if self.k4 else 11.6 if k8 else 0.0
-        self.precharge += (goal - self.precharge) * min(1.0, dt * (50 if self.k4 else 1.0 if k8 else .4))
-        self.volts, self.status = self.precharge, (0 if self.k4 else 1) | self.also
+        power = self.k4 and "F2" not in self.lame
+        goal = self.battery if power else self.battery * (.72 if "F2" in self.lame else .89) if k8 else 0.0      # .72: the drawing of 31 Dec 2026, simulated
+        self.precharge += (goal - self.precharge) * min(1.0, dt * (50 if power else 1.0 if k8 else .4))
+        self.k5_at = self.k5_at if self.k4 else self.now
+        runs = self.k4 and "K5" not in self.lame and self.now - self.k5_at >= self.late_k5
+        self.volts, self.logic_volts, self.status = self.precharge, self.battery - .3, (0 if runs else 1) | self.also
 
     # ---- the board's speed loop and the motors
     def _duty(self, i, dt):
@@ -78,6 +84,9 @@ class WiredBoard(FakeRoboClaw):
         return max(-1.0, min(1.0, self.ref[i] / TOP + self.kp * err + self.sum[i]))
 
     duty_only = k10 = False
+    lame = frozenset()                                  # parts that do not work: "K5" the board stays stopped after green, "F2" no motor power, "K9" stuck, "C20 C21" both
+                                                        # capacitors of K8's pump shorted: it stays in while the pin is low. late_k5: s that K5 takes
+    late_k5, k5_at, s5, battery = 0.0, 0.0, False, 13.0  # s5: held to push the cart by hand, it feeds the brakes past everything
     seen = (0.0, 0.0)
 
     def carry_out(self, cmd, p):
@@ -98,6 +107,9 @@ class WiredBoard(FakeRoboClaw):
         if not self.k4:
             self.given[i], self.sum[i], self.ref[i], self.current[i] = 0.0, 0.0, 0.0, 0.0
             return -KE * w / (OHM + 1.5)
+        if self.status & 1 or "F2" in self.lame:          # no drive, and nobody has seen whether a stopped board brakes: here it lets the motors run
+            self.given[i], self.current[i] = 0.0, 0.0
+            return 0.0
         limit, duty = 6.0 if self.limit[i] else 30.0, self._duty(i, dt)
         amps = (duty * 13.0 - KE * w) / OHM
         if abs(amps) > limit and not self.killed:
@@ -140,7 +152,7 @@ class WiredBoard(FakeRoboClaw):
         self.seen = [s + k * ((e - b) / dt - s) for s, e, b in zip(self.seen, self.enc, before)]
         self.speed = [x * PER_M for x in self.v]
 
-    def coils(self): return (.40, .41) if self.k4 else (.0, .0)
+    def coils(self): return (.40, .41) if self.k4 or "K9" in self.lame and self.k8() or self.s5 or not self.clamped else (.0, .0)      # C1 feeds them for c1 more
     def real_amps(self): return list(self.current)
     def duty(self): return list(self.given)
     def shown(self):

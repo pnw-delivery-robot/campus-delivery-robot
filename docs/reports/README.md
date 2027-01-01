@@ -38,6 +38,8 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 4 Dec | [A forward 3D LiDAR to see what the 2D LiDAR misses (issue #23)](2026-12-04-front-3d-lidar/) |
 | 30 Dec | [Can the cart stop less often for nothing? Three rules tried, all three thrown away](2026-12-30-false-stops/) |
 | 30 Dec | [Can the cart steer round the edges between slabs?](2026-12-30-slab-edges/) |
+| 30 Dec | [Why does the cart give up beside a parked object that leaves enough room?](2026-12-30-parked-objects/) |
+| 31 Dec | [Can the cart be driven onto something? Not any more, if it has seen it](2026-12-31-never-onto-things/) |
 
 ## Where the cart may drive: walks, doors, routes
 

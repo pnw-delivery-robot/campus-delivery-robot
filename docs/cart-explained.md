@@ -11,8 +11,8 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | | | How we know |
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
-| Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,407 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,580 of it read at the shops on 30 and 31 Dec, 804 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Weight | 20.3 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
+| Price | 3,380 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,775 of it read at the shops on 30 and 31 Dec, 582 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -52,7 +52,8 @@ stop.
 | A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
 | Something is in front | It slows down, then stops, whoever drives. The one exception: with **both** LiDARs dead and a person creeping it home, only a drop-off stops it, so that person is the brake |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
-| Something close beside it | It refuses a turn that would swing the cart into it |
+| Something close beside it, or a curb down | It slows down, then refuses the turn or curve that would bring it there. Every other way stays free |
+| Backing towards something it has seen | It slows down, then stops: it remembers what stood there, whoever drives ([how](../cart_perception/README.md#never-onto-something)) |
 | Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds: our wheel program sends them, tried with a pretend controller only |
 
 **What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
@@ -63,7 +64,8 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
-- Two sensors that look behind the cart are drawn; no program uses them yet.
+- **Straight behind it nothing looks.** It backs into whoever steps in there, and into what stood there when it was switched on. Two ultrasonic sensors for that are drawn and programmed,
+  not bought. In simulation the cart then hit 8 of 96 such things instead of all ([report](reports/2026-12-31-never-onto-things/README.md)).
 
 The details: [cart_perception](../cart_perception/README.md). Driving it by hand: [drive-by-hand.md](drive-by-hand.md). Finding out why it
 stopped: [cart-log.md](cart-log.md).
@@ -89,7 +91,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | Motors: 2 goBILDA 5204, 71.2:1 | steep ramp at 1.30 N·m of 9.2 at stall; 80 mm shaft reaches through two bearings | 5203: shaft 24 mm; RobotShop's planetary motor: 20 A at stall, heavier wire and driver; Pololu 37D: too weak ([D-030](../log/DECISIONS.md)) | maker, calculated. How long it may work warm: guess |
 | Wheels: goBILDA 192 mm | first pick with a matching hub; no air to lose | a 200 mm air tyre with no product behind it | guess, Jih to decide |
 | Casters: Zoro 406P71, 6 in, rubber | softer and quieter, for sensors and people ([D-032](../log/DECISIONS.md)); $20 each, in a US shop | Blickle LKPA-VPA 150G: price only by quote. 125 mm casters: failed the 30 mm lip | size: shop page. Its **weight is a guess**, 1.0 kg each; lip simulated |
-| Brakes: StepperOnline SWB-03, one a wheel | holds without power; short; $33 each | Miki Pulley: quote only, too long by 1.1 mm; Inertia Dynamics: too heavy; pin or pad: shock, wet tyres ([`brake.md`](reports/2026-12-24-whole-cart-check/details/brake.md)) | torque and length: maker's drawing, not measured. Hold on 1:12: calculated, 2.0 times what is needed, aim 2, nothing to spare |
+| Brakes: StepperOnline SWB-03, one a wheel | holds without power; short; $33 each | Miki Pulley: quote only, too long by 1.1 mm; Inertia Dynamics: too heavy; pin or pad: shock, wet tyres ([`brake.md`](reports/2026-12-24-whole-cart-check/details/brake.md)) | torque and length: maker's drawing, not measured. Hold on 1:12: calculated, 2.0 times what is needed, aim 2, about 1 % to spare |
 | Motor driver: RoboClaw 2x15A | isolated serial link (USB only on the bench), reads the wheel sensors, holds the speed, has a stop input | our own firmware on a Teensy: work nobody has to do ([D-013](../log/DECISIONS.md)) | maker. Our driver program ran only against a pretend one |
 | Computers: Raspberry Pi 5, and a Jetson Orin Nano if we can borrow one | the part that stops the cart stays simple | the Jetson alone: the cart would need the AI computer to stop ([D-015](../log/DECISIONS.md)) | curb stop without the camera: simulated |
 | Battery: Bioenno 12 V 15 Ah, 30 A | matches the 12 V motors; 1.9 kg; same 30 A as the 20 Ah one, which still fits | the 20 Ah one: 0.5 kg more; a pack with a 20 A limit: too small ([D-015](../log/DECISIONS.md)) | maker (weight, limit); time calculated |
@@ -128,7 +130,7 @@ radio pair.
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motors, wheel sensors and stop circuit (`cart_base/`, 371), seeing and stopping (`cart_perception/`, 327), steering and position (`cart_navigation/`, 153), GPS, tilt and curb sensors (`cart_sensors/`, 246).
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. The trip exam of 30 Dec, with the cart's real software, lost 68 of 100 whole trips, 4 of them dangerous ([trip exam](reports/2026-12-30-trip-exam/README.md)). In the older frozen test of 25 Dec 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). Both drove the cart from before the redrawing. The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec was tried on the 1,500 trips of 24 Dec and fails as often as the one before, about 12 of 100 ([the redrawn cart](reports/2026-12-30-cad-buy-once/README.md), [what tips it](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)). If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
-- **Checked on the drawing:** 545 parts, none inside another; a tool reaches 169 of 177 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
+- **Checked on the drawing:** 518 parts, none inside another; a tool reaches 159 of 167 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
 
 ## Not ready to build: what is left

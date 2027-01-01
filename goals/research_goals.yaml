@@ -15,7 +15,7 @@ goals:
     team: Mechanical
     owner: Adrian
     title: Size targets benchmarked against real delivery robots
-    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 20.5 kg empty (limit 23) and the 400 x 300 mm cargo box are unconfirmed.
+    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 20.3 kg empty (limit 23) and the 400 x 300 mm cargo box are unconfirmed.
     find:
       - Dimensions, mass, wheel size and cargo volume of Starship, Kiwibot, Serve and Coco robots
       - The width of the narrowest point on the SULB to Calumet Hall path and of campus doors (ties to RG-R1)
