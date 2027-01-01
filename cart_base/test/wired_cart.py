@@ -191,13 +191,13 @@ class Pins:
 
 
 class WiredCart:
-    def __init__(self, late=0.0, kind=WiredBoard, seed=0, **board):
-        """late: s, how unevenly the ticks come"""
+    def __init__(self, late=0.0, kind=WiredBoard, seed=0, memory=None, **board):
+        """late: s, how unevenly the ticks come. memory: what the last brake test found"""
         import random
         self.g, self.late = random.Random(seed), late
         self.board = kind(**board)
         self.loop = StopLoop(Pins(self.board))
-        self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop)
+        self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop, memory)
         self.ask, self.hung, self.tilt = (0.0, 0.0), False, False          # tilt: the tilt sensor sends its heading
         self.who, self.safety, self.keys = "hand:walk", "clear", False           # what hand_drive and the safety monitor say; somebody is at the keyboard
 

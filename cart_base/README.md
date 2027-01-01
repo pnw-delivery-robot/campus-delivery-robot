@@ -202,7 +202,8 @@ A push against a clamped brake alone says nothing: casters that stand askew hold
 | What comes out | Start | By hand |
 | --- | --- | --- |
 | both hold | the next press drives | yes |
-| a brake does not hold | refused, the side is named | **no**, nothing drives until a test passes. Push it with S5 held |
+| a brake does not hold | refused, the side is named | **no**, nothing drives until a test passes, also after a restart. Push it with S5 held |
+| there is no result yet: a new computer, a new card, a file that is broken or can't be written | refused, and the test begins | **no**, until one test passes |
 | it can't tell: wheel sensor dead, casters askew, something in front, K10, a person who drove meanwhile | refused, with the reason | yes |
 | no test, too old, the stop circuit was open since, no stop circuit | refused, and the test begins | yes |
 
@@ -229,11 +230,15 @@ and green button, with words up to 0.3 s late: no untested command of the autopi
 - How much the real casters resist, and how far off the current reading is. Then set `load`.
 
 **Not seen:** a brake that holds forwards and not backwards. Somebody who holds the cart back with some 20 N only while the brakes are clamped. A brake that fails on the way: the next test finds it.
-After a restart of the program a brake that was found is forgotten: Start still asks for a test, driving by hand does not.
+
+**A restart forgets nothing.** The last result is kept in `~/.cart/brakes.json` (`brake_file:=` names another), and only a passed test makes a bad brake good again. So **the first time on a
+new computer the cart needs one passed test** before anybody drives it, by hand too: green button, then the service call above. Casters set straight; a test that can't tell doesn't count.
+If the card takes nothing, `/wheels/state` says NOT KEPT. **Left open:** a card that fails between a good test and a bad one keeps the old "hold" if not even deleting works. And with
+`stop_loop:=false`, on the bench, no test can pass: there only a brake that was found bad stops it, not a missing file.
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (371, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (420, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only: `DragWatch` sees 67 % of light rubs (0.8 to 1.2 N·m) within a minute, and stops

@@ -5,6 +5,7 @@ Frames: base_link is x forward, y left, z up, origin on the ground under the mid
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field
 
 
@@ -416,6 +417,21 @@ class DataAge:
         age = now - t
         self.agreed = self.agreed or abs(age) <= self.agree     # a sensor's clock may run a little ahead of ours
         return max(age if self.agreed else 0.0, now - self.came, 0.0)
+
+
+class Repeats:
+    """Has this picture come before? A lidar whose program hangs can send its last one, or a short loop of them, again and again with fresh stamps.
+    A living one never measures thousands of points twice to the last bit, also when the cart and everything round it stand still."""
+
+    def __init__(self, keep=20):
+        self.seen = deque(maxlen=keep)
+
+    def old(self, picture: bytes) -> bool:
+        mark = hash(picture)
+        if mark in self.seen:
+            return True
+        self.seen.append(mark)
+        return False
 
 
 class StopHold:

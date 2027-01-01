@@ -35,6 +35,7 @@ The safety monitor sends `/cmd_vel` 20 times a second, whether or not anyone com
 | no command | 0.3 s (`cmd_timeout`) | `no-command` |
 | no 2D scan, or a dead or covered 2D LiDAR (below) | 0.4 s (`scan_timeout`, `scan_min_points`, `scan_min_own`) | `no-data:2d-lidar` |
 | no 3D clearance; `front_clearance` sends none for a cloud with under 100 points in the cart's path | 0.5 s (`clear3d_timeout`; `min_cloud` in `front_clearance`) | `no-data:3d-lidar` |
+| the 3D LiDAR sends a picture that it has sent before, one of its last 20, whatever its time stamp says: a program that hangs. Not counted as a new one (`core.Repeats`) | the same 0.5 s | `no-data:3d-lidar` |
 | a curb sensor is dead or never finished calibrating, each side by itself | 0.4 s (`curb_timeout`) | `no-data:curb-left`, `no-data:curb-right` |
 | a scan or cloud that is too old when it arrives, by its time stamp (a curb reading: counts as a drop-off) | 0.5 s, curb 0.3 s (`max_age`): at once | `no-data:2d-lidar`, `no-data:3d-lidar`, `drop-off` |
 | `/odom` was heard and went quiet, came too late, or is not a number | 0.3 s (`odom_timeout`) | `no-data:odom` |
