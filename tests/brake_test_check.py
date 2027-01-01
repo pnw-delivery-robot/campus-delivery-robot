@@ -46,11 +46,11 @@ class Check:
     def _lock(self, m):
         self.locked = m.data
 
-    def begin(self, *extra, **board):
-        """A new cart and new programs, the circuit tested, green pressed. Nobody drives"""
+    def begin(self, *extra, file=None, **board):
+        """A new cart and new programs, the circuit tested, green pressed. Nobody drives. file: what the last brake test left; None: it passed"""
         self.end()
         self.cart, self.words = wires.Cart(self.folder, BrakedBoard, seed=5, **board), ""
-        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", *extra]
+        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", "-p", f"brake_file:={file or wires.tested(self.folder)}", *extra]
         env = {**os.environ, "PRETEND_PINS": str(self.cart.pins)}
         self.programs = [subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True) for command in (
             [sys.executable, wires.__file__, "--program", *params], [sys.executable, "-c", "from cart_perception.hand_drive import main; main()"])]
@@ -119,8 +119,13 @@ def checks(c):
     again = b.way
     c.press()
     c.case("another press tests again and does not drive either", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and c.locked and .005 < b.way - again < .1, way_m=b.way - again)
-
-
+    b = c.begin(*REMOTE, file=c.folder / "brakes.json").b
+    c.cart.do(lambda b: b.brake.__setitem__(1, .2))
+    c.case("the program starts again: the dead brake is not forgotten", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and "Nothing drives" in c.words)
+    c.begin(*REMOTE, file=c.folder / "not" / "there.json")
+    new = "no test has shown yet" in c.words and "Nothing drives" in c.words
+    c.press()
+    c.case("a new computer without the file: nothing drives until a test passes, and that one is kept", new and "brakes: hold" in c.words and (c.folder / "not/there.json").exists())
     b = c.begin().b
     began = b.way
     c.press()
@@ -135,7 +140,7 @@ def main():
         checks(c)
     finally:
         c.end()
-    good = len(c.results) == 7 and all(r["pass"] for r in c.results)
+    good = len(c.results) == 9 and all(r["pass"] for r in c.results)
     print(json.dumps({"all_pass": good, "cases": c.results}, indent=1))
     sys.stdout.flush()
     os._exit(0 if good else 1)

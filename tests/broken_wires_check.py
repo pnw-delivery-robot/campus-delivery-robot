@@ -82,6 +82,12 @@ from wheels_node_check import case, packets  # noqa: E402 - the program under te
 from wired_cart import WiredBoard  # noqa: E402 - the program under test above runs without these
 
 
+def tested(folder):
+    """What a passed brake test leaves behind: without it nothing drives, not even by hand"""
+    (folder / "brakes.json").write_text('{"brakes": "hold", "words": ""}')
+    return folder / "brakes.json"
+
+
 class Cart:
     """WiredBoard in real time, behind a pseudo terminal and the shared pins"""
 
@@ -148,7 +154,7 @@ class Check:
         """A new cart and a new program, tested, green pressed, driving"""
         self.end()
         self.cart, self.words, self.ask = Cart(self.folder), "", (0.0, 0.0)
-        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", "-p", "remote_stop:=true"]
+        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", "-p", "remote_stop:=true", "-p", f"brake_file:={tested(self.folder)}"]
         self.p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--program", *params], env={**os.environ, "PRETEND_PINS": str(self.cart.pins)},
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.run(60, lambda: "press the green button" in self.words)

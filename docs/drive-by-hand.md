@@ -27,7 +27,7 @@ laptop button are not.
 3. On the cart's computer: the two programs under [Drive](#drive), and `ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"`. Without that last one the white lamp never comes.
 4. Wait until the **white** lamp stays on. The cart tests its stop circuit first, 5 to 20 seconds, and after switching on its computer has to start before that. If it doesn't come, the start test has found a fault, and the program says which: don't drive. Once a person
    has looked and mended it: `ros2 service call /wheels/reset std_srvs/srv/Trigger`.
-5. Press the **green** button. The amber lamp (brakes off) and the red one (motors live) come on. Wait 2 seconds, then drive.
+5. Press the **green** button. The amber lamp (brakes off) and the red one (motors live) come on. Wait 2 seconds, then drive. The first time on a new computer the brakes must pass one test before (`ros2 service call /wheels/test_brakes std_srvs/srv/Trigger`, hands off, 1 m free in front).
 
 **To push it by hand,** two people, level ground, motors stopped: red button **in,** main switch on. One holds the black "brakes off" button, the other pushes **slowly at the lower frame,** not at the bucket: the motors drag, and a push of
 40 N at the rim lifts the casters. Never hold black with the red button out: the start test takes it for a stuck button. With an empty battery that does not work; [how to move it then](reports/2026-12-24-cad-sensor-mounts/build.md).

@@ -41,6 +41,7 @@ from std_msgs.msg import Bool, Empty, String
 from std_srvs.srv import Trigger
 from tf2_msgs.msg import TFMessage
 
+from cart_base.brake_memory import BrakeMemory
 from cart_base.by_hand import WHY, ByHand
 from cart_base.odometry import NOT_MEASURED
 from cart_base.roboclaw_core import Config
@@ -65,7 +66,8 @@ class WheelsNode(Node):
         cfg = Config.from_params(yaml.safe_load(Path(cart).read_text()), sign=sign)
         loop = StopLoop(Board()) if self.declare_parameter("stop_loop", True).value else None        # false: on the bench, without that circuit
         self.by_hand = ByHand(self.declare_parameter("remote_stop", False, ParameterDescriptor(read_only=True)).value)      # `ros2 param set` would change nothing
-        self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive, loop)
+        kept = self.declare_parameter("brake_file", "").value or "~/.cart/brakes.json"         # what the last brake test found: a restart must not forget it
+        self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive, loop, BrakeMemory(kept))
         self.said, self.said_at = "", -math.inf
         self.odom = self.create_publisher(Odometry, "/odom", 20)
         self.tf = self.create_publisher(TFMessage, "/tf", 20)
@@ -197,6 +199,7 @@ def main():
         node.wheels.port.close()
         if node.wheels.loop:
             node.wheels.loop.board.close()
+        node.wheels.memory.wait()                       # last: a card that hangs must not keep the relay's pin
 
 
 if __name__ == "__main__":

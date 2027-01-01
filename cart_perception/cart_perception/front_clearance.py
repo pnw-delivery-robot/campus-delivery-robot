@@ -2,7 +2,8 @@
 
     /lidar3d/points (PointCloud2, sensor frame)  ->  /perception/clear_3d (Float32, metres ahead of the cart's
                                                      front; inf when the swept volume is clear; not sent for
-                                                     an empty or almost empty cloud, so the monitor stops;
+                                                     an empty or almost empty cloud, nor for the very same
+                                                     picture again (a frozen lidar), so the monitor stops;
                                                      NaN for one older than max_age: it stops at once)
                                                      /perception/clear_3d_near (the same for the narrow
                                                      corridor of inching by hand: the cart's width + inch_margin)
@@ -36,7 +37,7 @@ class FrontClearance(Node):
                               ("body_x_min", -0.5035), ("body_x_max", 0.2565), ("body_half_width", 0.277),
                               ("max_age", 0.5), ("inch_margin", 0.05)):
             self.declare_parameter(name, default)
-        self.age = core.DataAge()
+        self.age, self.repeats = core.DataAge(), core.Repeats()
         self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
         self.near_pub = self.create_publisher(Float32, "/perception/clear_3d_near", 10)
         self.spub = self.create_publisher(String, "/perception/front_3d", 10)
@@ -51,6 +52,9 @@ class FrontClearance(Node):
             return
         off = {f.name: f.offset for f in m.fields}
         xyz = sweep3d.cloud_xyz(bytes(m.data), m.point_step, (off["x"], off["y"], off["z"]), m.width * m.height)
+        if self.repeats.old(xyz.tobytes()):             # not a new picture: the lidar counts as silent. One message that came twice does no harm
+            self.spub.publish(String(data=f"repeated returns={len(xyz)}"))
+            return
         pts = sweep3d.to_base(xyz, list(g("mount")))
         def sweep(margin):
             return sweep3d.sweep_clearance(pts, g("front_x"), g("half_width"), margin, g("top"),

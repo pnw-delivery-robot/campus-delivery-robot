@@ -11,7 +11,8 @@ Who may do what:
     `drive` there are none: the motors have no power and the brakes stay clamped. The green button also ends a fault that only said "E-stop".
   * It drives by itself only after the test of both brakes (brake_test.py), not older than OLD and with the stop circuit closed ever since. Who drives is
     hand_drive's word: mode(). A press of Start without such a test locks the autopilot again (wants_hold) and starts the test; the next press drives.
-    A person may drive without it, unless a brake was found that does not hold: then nothing drives until a test passes.
+    A person may drive without it, unless a brake was found that does not hold: then nothing drives until a test passes. That is kept over a restart
+    (brake_memory.py), and no file, or one that can't be read, counts as such a brake.
 NOT CONNECTED HERE: the roll watch (brake_watch.py).
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from __future__ import annotations
 import math
 from contextlib import suppress
 
+from cart_base.brake_memory import BrakeMemory
 from cart_base.brake_test import BrakeTest
 from cart_base.odometry import Odometry
 from cart_base.roboclaw_core import ESTOP, GET_ENCODERS, Config, Driver, State
@@ -30,6 +32,7 @@ OLD = 600.0             # s that a passed test of the brakes counts. A guess: ab
 WARM = 2.0              # s after the green button before the brakes are tested: C1 is full then
 SAID = 0.5              # s that a word of hand_drive or of the safety monitor counts
 ROLLS = 0.02            # m/s: a cart that rolls faster is not reset
+UNTIL = "Nothing drives until a test passes: press Start, or call /wheels/test_brakes"
 
 
 class Port:
@@ -81,14 +84,18 @@ class Port:
 
 
 class Wheels:
-    def __init__(self, open_port, cfg: Config, clocks, drive: bool = False, loop=None):
-        """open_port: gives a port or raises OSError. clocks: gives (ROS time, steady clock), both s. loop: the StopLoop, None without that circuit"""
+    def __init__(self, open_port, cfg: Config, clocks, drive: bool = False, loop=None, memory: BrakeMemory | None = None):
+        """open_port: gives a port or raises OSError. clocks: gives (ROS time, steady clock), both s. loop: the StopLoop, None without that circuit.
+        memory: where the last test's result is kept; None: nowhere, for tests"""
         self.cfg, self.clocks, self.drive, self.loop = cfg, clocks, drive, loop
         self.port, self.starting, self.closed_since = Port(open_port, clocks, self._in_between), None, None
         self.driver = Driver(self.port, cfg, lambda: clocks()[1])
         self.odometry = Odometry(cfg.track, cfg.v_max, 2 ** 32 / self.driver.per_m)
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
-        self.test, self.passed_at, self.bad, self.brakes = None, None, "", "not tested"         # bad: which brake does not hold. brakes: words
+        self.test, self.passed_at, self.memory = None, None, memory
+        dead, words = memory.read() if memory else (False, "")
+        self.bad = words if dead or loop else ""        # which brake does not hold. Without the stop circuit no test can pass: there only a brake that was found counts
+        self.brakes = f"{self.bad}. {UNTIL}" if self.bad else "not tested"
         self.auto, self.go, self.mode_at, self.clear_at = False, False, -math.inf, -math.inf      # go: this press of Start came after a good test
         self.hand, self.key_at = False, -math.inf       # hand: a thumb is on the gamepad's button. key_at: when the keyboard last said something
 
@@ -222,8 +229,10 @@ class Wheels:
             self.passed_at, self.bad, self.brakes = now, "", "hold, both. Press Start"
         else:
             self.bad = test.result if test.dead else self.bad
-            self.brakes = (f"{self.bad}. {'' if test.dead else f'The new test says nothing: {test.result}. '}Nothing drives until a test passes: press Start to test again"
+            self.brakes = (f"{self.bad}. {'' if test.dead else f'The new test says nothing: {test.result}. '}{UNTIL}"
                            if self.bad else f"not tested: {test.result}")
+        if self.memory and (test.dead or not test.result):      # "can't tell" changes nothing
+            self.memory.keep(self.bad)
 
     def _refuses(self, now: float) -> None:
         """Green has opened the brakes, and the board does not take its settings: nothing says how the motors behave"""
@@ -272,7 +281,10 @@ class Wheels:
     def words(self) -> str:
         why = "the wheel counts can't be trusted" if self._wheels_lie(self.state) else self.odometry.why(self.clocks()[1])
         return (f"no /odom: {why}" if why else "/odom ok") + f" | motors: {self._motors()}" + (f" | {self.loop.words()}" if self.loop else "") + (
-            f" | brakes: {'testing, hands off' if self.test else self.brakes}" if self.drive else "")
+            f" | brakes: {'testing, hands off' if self.test else self.brakes}{self._not_kept()}" if self.drive else "")
+
+    def _not_kept(self) -> str:
+        return f". NOT KEPT, a restart forgets it: {self.memory.failed}" if self.memory and self.memory.failed and not self.test and (self.passed_at or self.bad) else ""
 
     def _motors(self) -> str:
         s = self.state

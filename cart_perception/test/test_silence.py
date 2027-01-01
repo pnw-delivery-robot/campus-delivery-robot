@@ -143,6 +143,7 @@ class Cart:
         self.w, self.nodes, self.started = world, nodes, False
         self.sensors = {"scan": [9.0] * 319, "cloud": GROUND, "left": FLAT, "right": FLAT}
         self.late = {"scan": 0.0, "cloud": 0.0, "left": 0.0, "right": 0.0, "odom": 0.0}      # how old each message is when it arrives
+        self.g, self.pictures = np.random.default_rng(4), None     # pictures: a hung 3D lidar sends these messages round and round, with new stamps
         self.stamp = lambda t: t                # ROS time on the sensors' clock
         self.pose = None                        # (x, y, yaw) of the cart in /odom; None: nobody publishes it
         self.odom_v = self.odom_w = 0.0
@@ -177,7 +178,9 @@ class Cart:
                 self.w.publish("/scan", Msg(ranges=scan(i * DT) if callable(scan) else scan, angle_min=-math.radians(115),
                                             angle_increment=math.radians(230) / 318, range_min=0.05,
                                             range_max=12.0, header=self.header("scan")))
-            if self.sensors["cloud"] is not None and i % 4 == 0:
+            if self.sensors["cloud"] is not None and self.pictures and i % 4 == 0:
+                self.w.publish("/lidar3d/points", Msg(**{**vars(self.pictures[i // 4 % len(self.pictures)]), "header": self.header("cloud")}))
+            elif self.sensors["cloud"] is not None and i % 4 == 0:
                 self.w.publish("/lidar3d/points", self._cloud(self.sensors["cloud"]))
             for side in ("left", "right"):
                 if self.sensors[side] is not None:
@@ -188,7 +191,8 @@ class Cart:
         return self.told()
 
     def _cloud(self, pts):
-        inv = (np.asarray(pts, float).reshape(-1, 3) - [0, 0, 0.8]) @ sweep3d.rpy_matrix(0.0, 1.8326, 0.0)
+        pts = np.asarray(pts, float).reshape(-1, 3)
+        inv = (pts + self.g.normal(0, 1e-4, pts.shape) - [0, 0, 0.8]) @ sweep3d.rpy_matrix(0.0, 1.8326, 0.0)
         return Msg(fields=[Msg(name=n, offset=4 * k) for k, n in enumerate("xyz")], data=inv.astype("<f4").tobytes(),
                    point_step=12, width=len(inv), height=1, header=self.header("cloud"))
 
@@ -224,6 +228,34 @@ def test_a_sensor_that_goes_quiet_stops_the_cart_until_it_is_back(cart, sensor, 
     assert cart.last("/perception/safety").split()[0] == f"no-data:{name}"
     assert cart.run(0.8, v=0.8, **{sensor: good}) == (0.0, 0.0)         # not at the first message
     assert cart.run(1.5, v=0.8) == (0.8, 0.0)
+
+
+@pytest.mark.parametrize("loop", [1, 2, 7, 20])
+def test_a_3d_lidar_that_sends_its_old_pictures_with_fresh_stamps_counts_as_silent(cart, loop):
+    """The attack of 1 January 2027: somebody lies down in front of a cart whose 3D lidar hangs, too low for the 2D lidar. It drove into them 6 times of 6"""
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    cart.pictures = [cart._cloud(GROUND) for _ in range(loop)]
+    assert cart.run(loop * 0.2 + 0.7, v=0.55) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:3d-lidar"
+    assert cart.run(5, v=0.55) == (0.0, 0.0)
+    cart.pictures = None
+    assert cart.run(2.5, v=0.55) == (0.55, 0.0)             # it lives again
+
+
+def test_a_picture_that_came_twice_or_was_lost_once_stops_nothing(cart):
+    """Every message twice, and now and then one old picture in place of a new one"""
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    tell, last = cart.w.publish, [None]
+
+    def twice(topic, message):
+        if topic == "/lidar3d/points":
+            tell(topic, message)
+            message, last[0] = (last[0] if cart.g.random() < .2 and last[0] else message), message
+        tell(topic, message)
+    cart.w.publish = twice
+    stops = len([m for m in cart.w.sent["/perception/stop"] if m.data])
+    assert cart.run(60, v=0.55) == (0.55, 0.0)
+    assert len([m for m in cart.w.sent["/perception/stop"] if m.data]) == stops
 
 
 @pytest.mark.parametrize("sensor,name,empty", [
